@@ -253,6 +253,21 @@ footer a{display:block;margin:6px 0;cursor:pointer}
 #app .tu .faq summary h3{font-weight:600}
 #app .tu{--maroon:#2a0610}
 #app .tu .page{padding-bottom:40px}
+#akunSeo .faq details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+#akunSeo .faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+#akunSeo .faq summary::after{content:"\2304";color:var(--muted)}#akunSeo .faq details[open] summary::after{content:"\2303"}
+#akunSeo .faq p{color:var(--muted);margin:10px 0 0;font-size:14px}
+#akunSeo .page{max-width:960px;margin:0 auto}
+#akunSeo .page h1{font-size:30px;margin:8px 0 6px}#akunSeo .page h2{font-size:22px;margin:34px 0 12px}#akunSeo .page h3{font-size:16px;margin:0;display:inline}
+#akunSeo .page th,#akunSeo .page td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}#akunSeo .page th{color:var(--orange);background:var(--panel2)}
+#akunSeo .seo{background:var(--maroon);border-radius:14px;padding:20px;position:relative}.seo.clamp .body{max-height:220px;overflow:hidden}
+#akunSeo .seo.clamp .body:after{content:"";position:absolute;left:0;right:0;bottom:62px;height:90px;background:linear-gradient(transparent,var(--maroon));pointer-events:none}
+#akunSeo button.more{background:none;border:1px solid var(--red);color:#fff;border-radius:20px;padding:7px 20px;cursor:pointer;margin-top:12px;font:inherit}
+#akunSeo button.more:hover{background:var(--red)}
+#akunSeo .extra{display:none}#akunSeo .faq.open .extra{display:block}
+#akunSeo .faq summary h3{font-weight:600}
+#akunSeo{--maroon:#2a0610}
+#akunSeo{max-width:960px;margin:0 auto;padding:10px 20px 50px;--maroon:#2a0610;display:none}#akunSeo h2{font-size:22px;margin:30px 0 12px}#akunSeo .seo h2{margin-top:0}#akunSeo .seo p{color:#e4e4e7;line-height:1.7}#akunSeo .seo.clamp .body:after{bottom:62px}
 </style>
 <script>
 /* Atribusi: simpan UTM & kode referral selama 30 hari (selaras klaim "Cookie 30 hari").
@@ -288,6 +303,7 @@ footer a{display:block;margin:6px 0;cursor:pointer}
 <div class="urlbar"><span>URL:</span><code id="url">vexagame.com/</code></div>
 <main class="wrap" id="app"></main>
 <div id="akunHost"></div>
+<section id="akunSeo" class="tu"></section>
 <footer>
   <div><div class="logo"><b>V</b><span>VEXAGAME</span></div><p style="font-weight:700;margin:10px 0 6px">PT VEXA DIGITAL SOLUTIONS</p><p style="color:var(--muted);font-size:12px;margin:0">VexaGame terdaftar dan diawasi oleh Komdigi & Penyelenggara Sistem Elektronik (PSE).</p></div>
   <div><h5>Menu</h5><a data-go="/">Home</a><a>Produk</a><a>Cek Pesanan</a><a data-go="/beli-akun">Beli Akun</a><a data-go="/tools">Tools <span class="nb">Baru</span></a></div>
@@ -2789,7 +2805,7 @@ function META(path){
 }
 function applyMeta(path){const m=META(path);document.title=m.title;document.querySelector('meta[name=description]').setAttribute('content',m.desc);document.querySelector('link[rel=canonical]').setAttribute('href',m.canonical);
   let r=document.querySelector('meta[name=robots]');if(!r){r=document.createElement('meta');r.name='robots';document.head.appendChild(r)}r.content=m.robots;
-  document.getElementById('ld').textContent=JSON.stringify({'@context':'https://schema.org','@graph':m.ld},null,0);
+  {const sx=document.getElementById('akunSeo');const g=(sx&&sx.innerHTML&&window.__akunFaq)?[...m.ld,{'@type':'FAQPage',mainEntity:window.__akunFaq.mainEntity}]:m.ld;document.getElementById('ld').textContent=JSON.stringify({'@context':'https://schema.org','@graph':g},null,0);}
   const u=document.getElementById('url');if(u)u.textContent='vexagame.com'+(path==='/'?'/':path);
 }
 /* ============================================================
@@ -2800,11 +2816,36 @@ function akunList(){return window.__vxAkun?window.__vxAkun.ALLD():[]}
 function ensureAkun(){if(akunMounted)return;const host=document.getElementById('akunHost');const root=host.attachShadow({mode:'open'});root.appendChild(document.getElementById('akunTpl').content.cloneNode(true));mountAkun(root);akunMounted=true}
 window.__vxAkunRendered=(S)=>{if(!ROUTE.startsWith('/beli-akun'))return;
   let p='/beli-akun';if(S.view==='list')p+='/'+AKUN_SLUG[S.game];else if(S.view==='detail'){const a=akunList().find(x=>x.id===S.id);if(a)p+='/'+AKUN_SLUG[a.game]+'/'+a.code.toLowerCase()}
-  if(p!==ROUTE){ROUTE=p;ignoreHash=true;location.hash=p}applyMeta(p);navActive()};
+  if(p!==ROUTE){ROUTE=p;ignoreHash=true;location.hash=p}{const sx=document.getElementById('akunSeo'),pp=p.split('/').filter(Boolean);if(S.view==='list'&&SLUG_AKUN[pp[1]]){sx.innerHTML=AKUN_SEO(SLUG_AKUN[pp[1]]);sx.style.display='block'}else{sx.style.display='none';sx.innerHTML=''}}applyMeta(p);navActive()};
 
 /* ============================================================
    ROUTER
 ============================================================ */
+
+function AKUN_SEO(g){
+const N=AKUN_NAME[g]||'Akun Game',slug=AKUN_SLUG[g];
+const faq=[
+[`Apakah beli akun ${N} di Vexa Game aman?`,`Aman. Setiap akun ${N} dicek admin sebelum tayang, transaksi lewat rekber Vexa Game, dan ada garansi anti hackback. Dana baru diteruskan ke penjual setelah akun kamu terima dan login berhasil.`],
+[`Bagaimana cara beli akun ${N}?`,`Pilih akun dari list, cek detail (hero, skin, rank, emblem), klik beli, pilih metode pembayaran, lalu bayar. Data login dikirim lewat WhatsApp atau halaman pesanan setelah pembayaran terkonfirmasi.`],
+[`Apa itu garansi anti hackback?`,`Garansi anti hackback artinya akun yang kamu beli dijamin tidak diambil balik oleh penjual. Kalau terjadi, CS Vexa Game bantu proses pemulihan atau pengembalian dana sesuai syarat garansi.`],
+[`Metode pembayaran apa saja yang tersedia?`,`GoPay, DANA, OVO, ShopeePay, QRIS, Virtual Account bank, Alfamart, Indomaret, dan pulsa. Pilihan lengkap ada di halaman checkout.`],
+[`Bisa dicariin akun ${N} sesuai budget?`,`Bisa. Pakai fitur Minta dicarikan akun atau hubungi admin lewat WhatsApp, sebutkan budget, hero, skin, dan rank yang kamu mau.`],
+[`Apa yang harus dicek sebelum beli akun ${N}?`,`Cek rank, jumlah hero dan skin, emblem, status binding akun (email, nomor HP, sosial media), dan riwayat akun. Semua data ada di halaman detail akun.`],
+[`Bagaimana kalau akun tidak sesuai deskripsi?`,`Laporkan ke CS maksimal sesuai batas garansi di halaman detail. Tim akan cek bukti, lalu proses penggantian atau refund jika terbukti tidak sesuai.`],
+[`Bagaimana cara jual akun ${N} di Vexa Game?`,`Buka menu Jual Akun, isi data dan screenshot akun, lalu admin review. Akun yang lolos cek tayang di marketplace dan dana cair setelah pembeli konfirmasi.`]
+];
+const fa=faq.map((q,i)=>`<details${i>=5?' class="extra"':''}><summary><h3>${q[0]}</h3></summary><p>${q[1]}</p></details>`).join('');
+window.__akunFaq={'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(q=>({'@type':'Question',name:q[0],acceptedAnswer:{'@type':'Answer',text:q[1]}}))};
+return `<section id="info" class="seo clamp"><div class="body"><h2>Jual Beli Akun ${N} Murah dan Aman</h2>
+<p>Cari akun ${N} dengan hero, skin, dan rank sesuai keinginan? Vexa Game menyediakan marketplace akun ${N} dari sultan sampai akun budget. Semua listing dicek admin, lengkap dengan foto, spesifikasi, dan harga yang jelas sebelum kamu bayar.</p>
+<h3 style="display:block;margin:18px 0 6px">Kenapa beli akun ${N} di Vexa Game</h3>
+<p>Transaksi lewat rekber, ada garansi anti hackback, dan CS aktif 24 jam. Kamu bisa filter akun berdasarkan harga, rank, skin, dan hero, lalu bandingkan beberapa akun sebelum memutuskan.</p>
+<h3 style="display:block;margin:18px 0 6px">Cara aman beli akun ${N}</h3>
+<p>Pastikan akun punya data binding yang jelas, cek riwayat akun, dan selalu bayar lewat sistem Vexa Game, bukan transfer langsung ke penjual. Setelah login berhasil, segera ganti password dan data binding.</p>
+<p>Lihat juga: <a data-go="/beli-akun">Semua akun game</a> dan <a data-go="/topup/free-fire">Top Up Free Fire</a>.</p></div>
+<button class="more" onclick="var s=this.closest('.seo');s.classList.toggle('clamp');this.textContent=s.classList.contains('clamp')?'Baca selengkapnya':'Tutup'">Baca selengkapnya</button></section>
+<section id="faq" class="faq"><h2>FAQ Akun ${N}</h2>${fa}
+<button class="more" onclick="var f=this.closest('.faq');f.classList.toggle('open');this.textContent=f.classList.contains('open')?'Tampilkan lebih sedikit':'Lihat semua pertanyaan'">Lihat semua pertanyaan</button></section>`}
 function TOPUP(){return `<div class="tu">
 <div class="mk"><b>Catatan untuk tim IT.</b> Ini mockup <code>/topup/free-fire</code>, bukan page production (noindex). Shell (header, footer, font) memakai design system prototype Vexa.
 <br>1) <b>Pricelist</b>: real <code>&lt;table&gt;</code> HTML, render di server (bukan di JS), jadi Google bisa baca harga. Group per tipe produk.
@@ -2831,6 +2872,7 @@ function route(){const raw=(location.hash||'#/').slice(1)||'/';
   if(ignoreHash){ignoreHash=false;return}
   ROUTE=raw;const seg=raw.split('?')[0].split('/').filter(Boolean);
   const app=document.getElementById('app'),host=document.getElementById('akunHost');
+  const sx=document.getElementById('akunSeo');if(seg[0]==='beli-akun'&&seg[1]&&!seg[2]&&SLUG_AKUN[seg[1]]){sx.innerHTML=AKUN_SEO(SLUG_AKUN[seg[1]]);sx.style.display='block'}else{sx.style.display='none';sx.innerHTML=''}
   if(seg[0]==='beli-akun'){app.style.display='none';host.style.display='block';ensureAkun();
     if(!seg[1])window.__vxAkun.open('akun');else if(!seg[2])window.__vxAkun.open('list',SLUG_AKUN[seg[1]]||'ml');else window.__vxAkun.open('detail',SLUG_AKUN[seg[1]]||'ml',seg[2]);
     window.scrollTo({top:0});return}
