@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mockup Author Box & Halaman Author</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Poppins,system-ui,sans-serif;background:#f3f4f6;color:#1f2937}
+.bar{position:sticky;top:0;z-index:5;background:#111827;padding:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.bar button{border:0;border-radius:8px;padding:9px 16px;font:600 14px Poppins,system-ui,sans-serif;background:#374151;color:#fff;cursor:pointer}
+.bar button.on{background:#d91f26}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.page{display:none}.page.on{display:block}
+.card{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h1{font-size:24px;line-height:1.3;margin:0 0 8px}h2{font-size:18px;margin:0 0 8px}
+.meta{font-size:13px;color:#6b7280}
+.art p{line-height:1.7;font-size:15px}
+.skel{height:10px;background:#e5e7eb;border-radius:5px;margin:10px 0}
+.note{background:#fffbeb;border:1px dashed #f59e0b;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:16px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:3px 8px;margin-bottom:8px}
+.bad{background:#fee2e2;color:#b91c1c}.good{background:#dcfce7;color:#15803d}
+.box{display:flex;gap:16px;align-items:flex-start;border:2px solid #d91f26;border-radius:12px;padding:16px;background:#fff7f7}
+.box.old{border-color:#9ca3af;background:#f9fafb;border-style:dashed;align-items:center}
+.av{flex:none;width:72px;height:72px;border-radius:50%;background:#d91f26;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:24px}
+.av.old{width:40px;height:40px;background:#9ca3af;font-size:14px}
+.box h3{margin:0;font-size:17px}.role{font-size:13px;color:#d91f26;font-weight:600;margin:2px 0 6px}
+.bio{font-size:14px;line-height:1.6;margin:0 0 10px}
+.links a{font-size:13px;color:#d91f26;font-weight:600;margin-right:14px;text-decoration:none}
+.list a{display:block;padding:10px 0;border-bottom:1px solid #e5e7eb;color:#111827;font-weight:600;text-decoration:none;font-size:15px}
+.list span{display:block;font-weight:400;font-size:12px;color:#6b7280}
+pre{background:#111827;color:#e5e7eb;border-radius:8px;padding:12px;font-size:12px;overflow:auto;white-space:pre-wrap}
+.frame{outline:3px solid #d91f26;outline-offset:4px;border-radius:12px}
+</style>
+</head>
+<body>
+<div class="bar">
+<button id="b1" class="on" onclick="s(1)">Sekarang</button>
+<button id="b2" onclick="s(2)">Usulan: Author Box</button>
+<button id="b3" onclick="s(3)">Usulan: Halaman Author</button>
+</div>
+<div class="wrap">
+
+<div id="p1" class="page on">
+<div class="note"><b>Sekarang</b> (contoh kondisi live). Di bawah artikel hanya ada satu nama untuk semua artikel.</div>
+<div class="card art">
+<h1>Contoh Judul Artikel Blog Vexagame</h1>
+<div class="meta">19 Des 2026 · VexaGame Writer</div>
+<div class="skel"></div><div class="skel"></div><div class="skel" style="width:70%"></div>
+</div>
+<span class="tag bad">BAGIAN YANG BERMASALAH</span>
+<div class="box old frame"><div class="av old">VW</div><div><b>VexaGame Writer</b><div class="meta">Tidak ada foto, bio, atau link profil. Nama sama di semua artikel.</div></div></div>
+</div>
+
+<div id="p2" class="page">
+<div class="note"><b>Usulan:</b> author box lengkap di bawah artikel. Nama penulis di bagian atas artikel juga menjadi link ke halaman author.</div>
+<div class="card art">
+<h1>Contoh Judul Artikel Blog Vexagame</h1>
+<div class="meta">19 Des 2026 · oleh <a href="#" onclick="s(3);return false" style="color:#d91f26;font-weight:600">Nama Penulis</a></div>
+<div class="skel"></div><div class="skel"></div><div class="skel" style="width:70%"></div>
+</div>
+<span class="tag good">AUTHOR BOX BARU</span>
+<div class="box frame">
+<div class="av">NP</div>
+<div>
+<h3>Nama Penulis</h3>
+<div class="role">Content Writer Game · Vexagame</div>
+<p class="bio">Bio singkat 2 sampai 3 kalimat: pengalaman, game yang dikuasai, dan topik yang sering ditulis.</p>
+<div class="links"><a href="#">Instagram</a><a href="#">LinkedIn</a><a href="#" onclick="s(3);return false">Lihat semua artikel →</a></div>
+</div>
+</div>
+<div class="card" style="margin-top:16px"><h2>Data yang dibutuhkan per penulis</h2>
+<div class="meta">Nama · foto · jabatan · bio · link sosmed · slug (mis. nama-penulis). Marketing yang mengisi, IT yang menampilkan.</div></div>
+</div>
+
+<div id="p3" class="page">
+<div class="note"><b>Usulan:</b> halaman author di alamat <b>/blog/author/nama-penulis</b>. Isinya profil dan daftar artikel yang ditulis orang itu.</div>
+<span class="tag good">HALAMAN BARU</span>
+<div class="box frame">
+<div class="av">NP</div>
+<div>
+<h1 style="font-size:22px;margin:0">Nama Penulis</h1>
+<div class="role">Content Writer Game · Vexagame</div>
+<p class="bio">Bio singkat penulis (sama dengan di author box, boleh lebih panjang).</p>
+<div class="links"><a href="#">Instagram</a><a href="#">LinkedIn</a></div>
+</div>
+</div>
+<div class="card list" style="margin-top:16px"><h2>Artikel oleh Nama Penulis</h2>
+<a href="#">Judul artikel pertama<span>19 Des 2026</span></a>
+<a href="#">Judul artikel kedua<span>12 Des 2026</span></a>
+<a href="#">Judul artikel ketiga<span>5 Des 2026</span></a>
+</div>
+<div class="card"><h2>Schema untuk IT</h2>
+<pre>&lt;script type="application/ld+json"&gt;
+{ "@type": "Person",
+  "name": "Nama Penulis",
+  "jobTitle": "Content Writer Game",
+  "url": "https://vexagame.com/blog/author/nama-penulis",
+  "sameAs": ["link instagram", "link linkedin"] }
+&lt;/script&gt;
+// di tiap artikel: "author": { "@type": "Person", "name": "...", "url": ".../blog/author/..." }</pre></div>
+</div>
+
+</div>
+<script>
+function s(n){for(var i=1;i<=3;i++){document.getElementById('p'+i).classList.toggle('on',i===n);document.getElementById('b'+i).classList.toggle('on',i===n)}window.scrollTo(0,0)}
+</script>
+</body>
+</html>
