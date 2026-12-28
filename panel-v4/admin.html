@@ -1364,7 +1364,7 @@ const GUIDE_CRM=()=>`
   <div class="grid g2 mt">
     <div class="card"><h3>Privasi & akses</h3><p class="sub">Mengikuti aturan Public vs Internal CRM</p><div class="ins">
       <div data-i="🔐">Seluruh halaman ini adalah <b>CRM internal</b>: nama lengkap, HP, email, profit, dan margin terlihat. Jangan bagikan tangkapan layar ke publik.</div>
-      <div data-i="🌐">Website publik hanya menampilkan display name atau email tersamar (<code>bu***@mail.example</code>), skor, dan jumlah transaksi. Tanpa HP, profit, margin.</div>
+      <div data-i="🌐">Website publik hanya menampilkan display name atau email tersamar (<code>bu***@gmail.com</code>), skor, dan jumlah transaksi. Tanpa HP, profit, margin.</div>
       <div data-i="📩">Blast WA hanya untuk customer yang <b>opt-in WA marketing</b>. Salinan nomor di halaman Tindakan otomatis mengecualikan yang belum opt-in.</div></div></div>
     <div class="card"><h3>Belum tercakup versi ini</h3><p class="sub">Butuh data atau modul lain (sesuai roadmap)</p><div class="ins">
       <div data-i="🌐"><b>Funnel Visit → ATC → Checkout</b>: butuh data traffic web/app (GA4 / event tracking). Versi ini mulai dari transaksi dibuat.</div>
@@ -1983,32 +1983,34 @@ function AV_SNK(){const cfg=avCfg(),on=cfg.rules.filter(r=>r.on).sort((a,b)=>a.p
 /* ---------- tab Kebutuhan ke tim IT ---------- */
 function AV_IT(){
   const rows=[
-   ['Data voucher per akun','Belum ada. Diskon berdiri sendiri sebagai kode, tidak menempel ke akun.','Tabel voucher milik user: akun, aturan asal, status (aktif, terkunci, terpakai, kadaluarsa), waktu terbit, waktu hangus, transaksi yang memakai.'],
-   ['Mesin aturan','Belum ada. Semua diskon dibuat tangan satu per satu.','Aturan = pemicu + parameter + benefit + masa berlaku + kuota + prioritas. Dicek saat transaksi jadi Sukses dan lewat job harian.'],
+   ['Data voucher per akun','Diskon di panel berupa kode, tidak menempel ke akun.','Tabel voucher milik user: akun, aturan asal, status (aktif, terkunci, terpakai, kadaluarsa), waktu terbit, waktu hangus, transaksi yang memakai.'],
+   ['Mesin aturan','Belum ada. Diskon dibuat tangan satu per satu.','Aturan = pemicu + parameter + benefit + masa berlaku + kuota + prioritas. Dicek saat transaksi jadi Sukses dan lewat job harian.'],
    ['Min. transaksi & maks. potongan','Form Tambah Diskon belum punya dua kolom ini.','Dua kolom baru di diskon dan di aturan. Maks. potongan wajib untuk diskon persen.'],
    ['Target per orang','Hanya Tipe Public atau Private, dua-duanya berupa kode.','Voucher terikat ke akun. Tidak ada kode yang bisa disebar.'],
    ['Batas pemakaian','Maksimum Penggunaan total per kode.','Tambahan batas per akun, per nomor WA, per Game ID, per perangkat, dan kuota bulanan per aturan.'],
-   ['Pasang otomatis di checkout','User mengetik kode sendiri.','Checkout membaca voucher aktif milik akun, memasang yang potongannya terbesar, dan user bisa ganti.'],
+   ['Pasang otomatis di checkout','Di checkout vexagame.com tanpa login ada langkah Kode Voucher, user mengetik kode lalu menekan Pakai. Checkout setelah login belum dilihat.','Checkout membaca voucher aktif milik akun, memasang yang potongannya terbesar, dan user bisa ganti.'],
    ['Kunci, potong, lepas','Perlu dicek tim IT.','Kunci saat checkout dibuat, potong saat Sukses, lepas saat Kadaluarsa atau Gagal.'],
    ['Status setelah periode lewat','Perlu dicek tim IT.','Status Kadaluarsa otomatis, baik untuk kode maupun voucher per akun.'],
-   ['Halaman di panel user','Belum ada halaman voucher di dashboard user.','Halaman Voucher Saya, ringkasan di dashboard, dan notifikasi in-app. Lihat mockup panel user.'],
-   ['Data segmen per akun','Riwayat transaksi ada di panel, tapi belum dihitung per akun.','Per akun: jumlah transaksi sukses 90 hari, total belanja, transaksi terakhir, belanja per bulan, tanggal lahir, poin dan title.'],
-   ['Refund','Belum ada alur voucher saat refund.','Refund penuh mengembalikan voucher 1x kalau masih berlaku. Poin transaksi ditarik.'],
+   ['Halaman di panel user','Perlu dicek tim IT. Dashboard user butuh login, jadi belum dilihat.','Halaman Voucher Saya, ringkasan di dashboard, dan notifikasi in-app. Lihat mockup panel user.'],
+   ['Data segmen per akun','Sebagian data per akun sudah ada di panel. Tanggal lahir dan poin belum ada.','Dipakai aturan: jumlah transaksi sukses 90 hari, total belanja, transaksi terakhir, belanja per bulan. Data baru: tanggal lahir, poin dan title.'],
+   ['Data pendaftaran','Form daftar di vexagame.com berisi nama, email, nomor WhatsApp, kota, dan kata sandi. Bisa juga masuk dengan Google.','Tanggal lahir untuk aturan ulang tahun, diisi sekali dan tidak bisa diubah sendiri.'],
+   ['Refund','Perlu dicek tim IT.','Refund penuh mengembalikan voucher 1x kalau masih berlaku. Poin transaksi ditarik.'],
    ['Log dan laporan','Detail diskon menampilkan Terpakai dan daftar transaksi.','Tambahan log perubahan aturan, log blokir anti-abuse, dan laporan per aturan: terbit, terpakai, hangus, total potongan.'],
   ];
   return `
-  <div class="card"><h3>Panel sekarang vs yang perlu dibangun</h3><p class="sub">Kolom tengah diambil dari halaman Diskon di panel transaksi per 28 Des 2026</p>
+  <div class="card"><h3>Panel sekarang vs yang perlu dibangun</h3><p class="sub">Kolom tengah dilihat di panel transaksi dan di checkout vexagame.com per 28 Des 2026. Yang belum bisa dilihat ditandai perlu dicek tim IT</p>
     <div class="tw"><table class="def"><thead><tr><th style="width:18%">Kebutuhan</th><th style="width:34%">Di panel sekarang</th><th>Yang perlu dibangun</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></div></div>
   <div class="grid g2 mt">
-    <div class="card"><h3>Yang sudah ada dan bisa dipakai ulang</h3><p class="sub">Form Tambah Diskon di panel</p><div class="ins">
+    <div class="card"><h3>Yang sudah ada dan bisa dipakai ulang</h3><p class="sub">Dari panel transaksi dan checkout yang jalan sekarang</p><div class="ins">
       <div>Nama, Kode, dan Deskripsi diskon.</div>
       <div>Tipe Diskon: Persentase atau Nominal.</div>
       <div>Tipe: Public atau Private.</div>
       <div>Maksimum Penggunaan, Tanggal Mulai, Tanggal Berakhir.</div>
       <div>Tipe Produk: semua produk, produk tertentu, atau item tertentu.</div>
-      <div>Halaman detail: jumlah terpakai dan daftar transaksi yang memakai diskon.</div></div></div>
+      <div>Halaman detail: jumlah terpakai dan daftar transaksi yang memakai diskon.</div>
+      <div>Langkah Kode Voucher di checkout.</div></div></div>
     <div class="card"><h3>Usulan urutan pengerjaan</h3><p class="sub">Supaya bisa dipakai bertahap</p><div class="steps">
-      <div><div><b>Dasar</b><span>Voucher per akun, min. transaksi, maks. potongan, status Kadaluarsa otomatis, kunci-potong-lepas.</span></div></div>
+      <div><div><b>Dasar</b><span>Voucher per akun, min. transaksi, maks. potongan, kunci-potong-lepas, tanggal lahir di data akun.</span></div></div>
       <div><div><b>Panel user</b><span>Halaman Voucher Saya dan pasang otomatis di checkout.</span></div></div>
       <div><div><b>Aturan pertama</b><span>Tiga pemicu dulu: akun baru, member setia, belanja terbanyak. Sisanya menyusul.</span></div></div>
       <div><div><b>Kontrol</b><span>Kuota bulanan, batas per akun, anti-abuse, log perubahan, laporan per aturan.</span></div></div></div></div>
