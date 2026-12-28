@@ -10,7 +10,7 @@
 .pg{padding:26px 32px 200px;max-width:1440px;margin:auto}.hp .pg{padding:22px 16px 230px}
 .pg .bc{font-size:14px;margin:0 0 22px}.pg .bc b{color:#ff2f5c;font-weight:500}
 .pg h1{font-size:28px;line-height:1.2;margin:0 0 18px}.hp .pg h1{font-size:23px}
-.cat{display:flex;gap:10px;overflow:hidden;border:1.5px solid #e0163f;border-radius:10px;background:#262324;padding:12px;margin-bottom:16px}.cat span{padding:12px 16px;border-radius:8px;font-size:14px;white-space:nowrap}.cat .on{background:linear-gradient(90deg,#ff6a13,#ee1452);font-weight:700}
+.cat{display:flex;gap:10px;overflow:hidden;border:1.5px solid #e0163f;border-radius:10px;background:#262324;padding:12px;margin-bottom:16px}.cat span{flex:none;padding:12px 16px;border-radius:8px;font-size:14px;white-space:nowrap}.cat .on{background:linear-gradient(90deg,#ff6a13,#ee1452);font-weight:700}
 .sb{background:#fff;color:#777;border-radius:6px;padding:12px 16px;font-size:14px;margin-bottom:22px}
 .gr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}.tab .gr{grid-template-columns:repeat(3,minmax(0,1fr))}.hp .gr{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .gc{border:1.5px solid #e0163f;border-radius:12px;background:#262324;padding:14px;font-size:14px}.gc i{display:grid;place-items:center;aspect-ratio:1;border-radius:8px;margin-bottom:14px;font-style:normal;font-weight:800;font-size:22px;text-align:center;line-height:1.15;padding:10px}
@@ -20,6 +20,8 @@
 .ob em{font-style:normal}.ob p{margin:0;background:#b0033a;padding:8px 16px;font-weight:700;font-size:14px;display:flex;justify-content:space-between}.ob div{padding:10px 16px}.ob span{display:block;text-align:center;background:linear-gradient(90deg,#ff6a13,#ee1452);border-radius:6px;padding:9px;margin-top:8px;font-size:14px}
 .desk .ob{height:124px;margin:0 32px 16px}.desk .ob div,.tab .ob div{display:flex;justify-content:space-between;align-items:center}.desk .ob span,.tab .ob span{margin:0;padding:11px 22px}.tab .ob{height:112px}
 .cs{position:absolute;right:4px;bottom:32px;z-index:30;width:95px;transition:none}.desk .cs,.tab .cs{width:150px}.cs.up{bottom:auto;top:96px}
+/* bilah scroll: disembunyiin di HP dan tablet kayak di perangkat asli, tipis di desktop */
+.scr,.m-syarat .in{scrollbar-width:thin;scrollbar-color:#6b2438 transparent}.hp .scr,.tab .scr,.hp .in,.tab .in{scrollbar-width:none}
 /* popup */
 .bd{position:absolute;inset:0;z-index:150;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;animation:fi .2s ease-out}
 .hp .bd.sheet{align-items:flex-end}
