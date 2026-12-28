@@ -770,9 +770,13 @@ function computeActions(){ACTIONS={};RULES.forEach(r=>ACTIONS[r.id]=[]);DB.cust.
    jadi perubahan di admin langsung kelihatan di sisi user.
    Semua angka benefit bisa diubah dari admin: Promo > Voucher > Otomatis.
 ============================================================ */
-const AV_STORE='autov1';
+const AV_STORE='autov2';
 const AV_CATS={all:'Semua produk',Topup:'Topup Game','Jual Akun':'Beli Akun',Joki:'Joki',cross:'Kategori selain transaksi pertama'};
 const AV_ROLES=['Member','Affiliate','Reseller'];
+/* Batas persen per jenis produk. WDP & Membership masuk kategori Topup, tapi punya batas persen sendiri. */
+const AV_KINDS={Topup:'Topup Game',WDP:'WDP & Membership','Jual Akun':'Beli Akun',Joki:'Joki'};
+const avSvc=k=>k==='WDP'?'Topup':k;
+const avCapOf=(g,k)=>k==='Jual Akun'?g.capAkun:k==='WDP'?g.capWdp:g.capOther;
 const avRoleOf=c=>c.role==='Basic'?'Member':c.role==='Affiliate'?'Affiliate':'Reseller';
 const avMS=k=>new Date(Math.floor(k/12),k%12,1).getTime();
 const avEOM=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth()+1,0,23,59).getTime()};
@@ -838,19 +842,19 @@ const AV_TRIG={
 };
 
 /* Aturan bawaan. usul:true = angka usulan baru. Yang lain memakai angka voucher yang sudah ada di v4. */
-const AV_DEFAULT={v:1,g:{maxActive:2,remind:2,assume:30,flash:false},rules:[
- {id:'newmember',code:'NEWMEMBER',name:'Sambutan member baru',title:'New Member',on:true,trig:'first',p:{},roles:['Member','Affiliate'],ben:{type:'pct',val:10,max:10000},min:20000,cat:'Topup',valid:30,cool:'once',quota:1000,pri:1},
+const AV_DEFAULT={v:2,g:{maxActive:2,remind:2,assume:30,flash:false,capAkun:5,capWdp:2,capOther:1,daily:100},rules:[
+ {id:'newmember',code:'NEWMEMBER',name:'Sambutan member baru',title:'New Member',on:true,trig:'first',p:{},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:10000},min:20000,cat:'Topup',valid:30,cool:'once',quota:1000,pri:1},
  {id:'keduakali',code:'KEDUAKALI',name:'Dorong transaksi kedua',title:'Voucher transaksi kedua',on:true,trig:'second',p:{after:3},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:20000},min:30000,cat:'cross',valid:14,cool:'once',quota:500,pri:2},
- {id:'ultah',code:'ULTAH',name:'Ulang tahun',title:'Voucher ulang tahun',on:true,trig:'bday',p:{},roles:['Member','Affiliate'],ben:{type:'pct',val:10,max:25000},min:50000,cat:'all',valid:'eom',cool:365,quota:300,pri:3},
- {id:'sultan',code:'TOPSPENDER',name:'Belanja terbanyak bulan lalu',title:'Top Spender',on:true,usul:true,trig:'top',p:{n:10,min:500000},roles:['Member','Affiliate'],ben:{type:'pct',val:3,max:30000},min:200000,cat:'all',valid:14,cool:30,quota:10,pri:4},
+ {id:'ultah',code:'ULTAH',name:'Ulang tahun',title:'Voucher ulang tahun',on:true,trig:'bday',p:{},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:25000},min:50000,cat:'all',valid:'eom',cool:365,quota:300,pri:3},
+ {id:'sultan',code:'TOPSPENDER',name:'Belanja terbanyak bulan lalu',title:'Top Spender',on:true,usul:true,trig:'top',p:{n:10,min:500000},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:30000},min:200000,cat:'all',valid:14,cool:30,quota:10,pri:4},
  {id:'setia',code:'SETIA',name:'Member setia',title:'Member Setia',on:true,usul:true,trig:'loyal',p:{n:6,active:30},roles:['Member','Affiliate'],ben:{type:'pct',val:2,max:10000},min:100000,cat:'all',valid:'eom',cool:30,quota:300,pri:5},
- {id:'kangen',code:'KANGENKAMU',name:'Mulai jarang transaksi',title:'Kangen Kamu',on:true,trig:'risk',p:{from:31},roles:['Member','Affiliate'],ben:{type:'rp',val:10000,max:0},min:50000,cat:'Topup',valid:7,cool:90,quota:500,pri:6},
- {id:'comeback',code:'COMEBACK',name:'Win-back member lama',title:'Selamat datang kembali',on:true,trig:'churn',p:{days:60,ltv:1000000},roles:['Member','Affiliate'],ben:{type:'rp',val:25000,max:0},min:150000,cat:'all',valid:10,cool:180,quota:200,pri:7},
- {id:'naiktitle',code:'NAIKTITLE',name:'Hadiah naik title',title:'Hadiah naik title',on:false,usul:true,trig:'tier',p:{tier:'any'},roles:['Member','Affiliate'],ben:{type:'rp',val:5000,max:0},min:100000,cat:'all',valid:30,cool:'once',quota:200,pri:8},
+ {id:'kangen',code:'KANGENKAMU',name:'Mulai jarang transaksi',title:'Kangen Kamu',on:true,trig:'risk',p:{from:31},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:10000},min:50000,cat:'Topup',valid:7,cool:90,quota:500,pri:6},
+ {id:'comeback',code:'COMEBACK',name:'Win-back member lama',title:'Selamat datang kembali',on:true,trig:'churn',p:{days:60,ltv:1000000},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:25000},min:150000,cat:'all',valid:10,cool:180,quota:200,pri:7},
+ {id:'naiktitle',code:'NAIKTITLE',name:'Hadiah naik title',title:'Hadiah naik title',on:false,usul:true,trig:'tier',p:{tier:'any'},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:5000},min:100000,cat:'all',valid:30,cool:'once',quota:200,pri:8},
 ]};
 
 function avNorm(s){try{if(!s||!Array.isArray(s.rules))return null;const g=s.g||{};
-  return {v:1,g:{maxActive:avN(g.maxActive,2,1,5),remind:avN(g.remind,2,0,14),assume:avN(g.assume,30,1,100),flash:!!g.flash},
+  return {v:2,g:{maxActive:avN(g.maxActive,2,1,5),remind:avN(g.remind,2,0,14),assume:avN(g.assume,30,1,100),flash:!!g.flash,capAkun:avN(g.capAkun,5,0,100),capWdp:avN(g.capWdp,2,0,100),capOther:avN(g.capOther,1,0,100),daily:Math.round(avN(g.daily,100,0,1e6))},
    rules:s.rules.filter(r=>r&&AV_TRIG[r.trig]).slice(0,30).map((r,i)=>{const T=AV_TRIG[r.trig],p={};T.params.forEach(q=>{const v=(r.p||{})[q.k];p[q.k]=q.opts?(q.opts.includes(v)?v:q.d):avN(v,q.d,0,1e9)});const b=r.ben||{};
     return {id:String(r.id||'r'+i).replace(/[^A-Za-z0-9_-]/g,'').slice(0,24)||'r'+i,code:String(r.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16),name:String(r.name||'Aturan').slice(0,48),title:String(r.title||r.name||'Voucher').slice(0,48),on:!!r.on,usul:!!r.usul,trig:r.trig,p,
      roles:AV_ROLES.filter(x=>(r.roles||[]).includes(x)),ben:{type:b.type==='rp'?'rp':'pct',val:avN(b.val,1,0,1e7),max:avN(b.max,0,0,1e7)},min:avN(r.min,0,0,1e9),cat:AV_CATS[r.cat]?r.cat:'all',
@@ -861,10 +865,18 @@ function avTell(){try{if(window.parent&&window.parent!==window)window.parent.pos
 function avSave(cfg){AV_CFG=avNorm(cfg)||avNorm(AV_DEFAULT);AV_PLAN=null;store.set(AV_STORE,AV_CFG);avTell()}
 function avReset(){store.del(AV_STORE);AV_CFG=avNorm(AV_DEFAULT);AV_PLAN=null;avTell()}
 
-const avBen=r=>r.ben.type==='rp'?`Potongan ${rp(r.ben.val)}`:`Diskon ${String(r.ben.val).replace('.',',')}%${r.ben.max?' maks. '+rp(r.ben.max):''}`;
+/* Semua voucher dihitung persen dari harga, dibatasi batas persen jenis produknya, lalu dibatasi "up to" (maksimal potongan). */
+const avUp=r=>r.ben.type==='rp'?r.ben.val:r.ben.max;
+const avPct=(r,k)=>{const cap=avCapOf(avCfg().g,k);return r.ben.type==='rp'?cap:Math.min(r.ben.val,cap)};
+const avPs=x=>String(Math.round(x*100)/100).replace('.',',')+'%';
+const avKindsOf=(r,c)=>r.cat==='Topup'?['Topup','WDP']:r.cat==='Jual Akun'?['Jual Akun']:r.cat==='Joki'?['Joki']:r.cat==='cross'&&c&&c.n&&c.firstSvc!=='Joki'?['Jual Akun','WDP','Topup'].filter(k=>avSvc(k)!==c.firstSvc):['Jual Akun','WDP','Topup'];
+const avKindC=(r,c)=>r.cat==='all'?(c&&c.firstSvc)||'Topup':r.cat==='cross'?SERVICES.find(v=>!c||v!==c.firstSvc)||'Topup':r.cat;
+const avPctL=(r,c)=>{const k=avKindsOf(r,c);if(k.length===1)return avPs(avPct(r,k[0]))+' dari harga';
+  return k.map(x=>(x==='Jual Akun'?'akun':x==='WDP'?'WDP & Membership':r.cat==='Topup'?'topup lain':'produk lain')+' '+avPs(avPct(r,x))).join(', ')};
+const avBen=r=>avUp(r)?`Diskon up to ${rp(avUp(r))}`:`Diskon ${avPctL(r)}`;
 const avBenL=r=>{const x=avBen(r);return x[0].toLowerCase()+x.slice(1)};
-const avBig=r=>r.ben.type==='rp'?'Rp'+(r.ben.val>=1000?String(Math.round(r.ben.val/100)/10).replace('.',',')+'rb':r.ben.val):String(r.ben.val).replace('.',',')+'%';
-const avDisc=(r,a)=>r.ben.type==='rp'?Math.min(r.ben.val,a):Math.min(r.ben.max||Infinity,Math.round(a*r.ben.val/100));
+const avBig=r=>{const v=avUp(r);return v?'Rp'+(v>=1e6?String(Math.round(v/1e5)/10).replace('.',',')+'jt':v>=1000?String(Math.round(v/100)/10).replace('.',',')+'rb':v):avPs(avPct(r,avKindsOf(r)[0]))};
+const avDisc=(r,a,k)=>Math.min(avUp(r)||Infinity,Math.round(a*avPct(r,k||avKindsOf(r)[0])/100));
 const avCatOK=(r,c,v)=>r.cat==='all'||(r.cat==='cross'?v!==c.firstSvc:r.cat===v);
 const avCatL=(r,c)=>r.cat!=='cross'||!c||!c.n?AV_CATS[r.cat]:SERVICES.filter(v=>v!==c.firstSvc).map(v=>AV_CATS[v]).join(' dan ');
 const avValidL=r=>r.valid==='eom'?'sampai akhir bulan':r.valid+' hari sejak terbit';
@@ -898,8 +910,8 @@ function avNext(c){if(c.guest)return [];const X=avCtx(),m=avMine(c),has=new Set(
   return avCfg().rules.filter(r=>r.on&&!has.has(r.id)&&r.roles.includes(avRoleOf(c))&&AV_TRIG[r.trig].prog).map(r=>{let p=null;try{p=AV_TRIG[r.trig].prog(c,r.p,X)}catch(e){}return p?{r,p}:null}).filter(Boolean)}
 /* Checkout: pilih voucher dengan potongan terbesar untuk keranjang ini. */
 function avBest(c,list,v,a){const rows=list.map(x=>{const r=x.r;let ok=true,why='';
-    if(!avCatOK(r,c,v)){ok=false;why=`khusus ${avCatL(r,c)}`}else if(a<r.min){ok=false;why=`min. transaksi ${rp(r.min)}`}
-    return {x,ok,why,disc:ok?avDisc(r,a):0}});
+    if(!avCatOK(r,c,avSvc(v))){ok=false;why=`khusus ${avCatL(r,c)}`}else if(a<r.min){ok=false;why=`min. transaksi ${rp(r.min)}`}
+    return {x,ok,why,disc:ok?avDisc(r,a,v):0}});
   const best=rows.filter(q=>q.ok).sort((p,q)=>q.disc-p.disc||p.x.exp-q.x.exp)[0]||null;return {rows,best}}
 /* SnK untuk customer. Dipakai panel user dan pratinjau di admin, jadi teksnya selalu sama. */
 function avSnk(cfg){const g=cfg.g;return [
@@ -908,12 +920,13 @@ function avSnk(cfg){const g=cfg.g;return [
  `Maksimal ${g.maxActive} voucher otomatis aktif sekaligus di satu akun. Voucher berikutnya masuk setelah ada yang terpakai atau hangus.`,
  'Satu transaksi cuma bisa pakai satu voucher. Nggak bisa digabung dengan voucher lain, kode promo, atau kode affiliate.',
  'Di checkout, voucher dengan potongan paling besar langsung kepasang. Kamu bebas ganti ke voucher lain atau melepasnya.',
- 'Potongan dihitung dari harga produk per transaksi, sebelum biaya pembayaran. Diskon persen punya batas maksimal potongan.',
+ `Tulisan "up to" di voucher itu potongan paling besar yang bisa kamu dapat. Potongannya dihitung persen dari harga produk per transaksi, sebelum biaya pembayaran: paling besar ${avPs(g.capAkun)} untuk akun, ${avPs(g.capWdp)} untuk WDP dan Membership, dan ${avPs(g.capOther)} untuk produk lain. Persen tiap voucher tertulis di kartunya.`,
  'Tiap voucher punya minimal transaksi, kategori produk, dan masa berlaku sendiri. Lewat masa berlaku, voucher hangus dan nggak bisa diperpanjang.',
  'Kalau pembayaran gagal atau kadaluarsa, voucher balik lagi ke akunmu selama masa berlakunya belum habis.',
  'Kalau transaksi di-refund penuh, voucher dikembalikan satu kali selama masih berlaku. Dana yang kembali sebesar yang kamu bayar.',
  'Poin loyalty dihitung dari jumlah yang kamu bayar setelah potongan voucher.',
  g.flash?'Voucher tetap bisa dipakai untuk produk Flash Sale.':'Voucher nggak berlaku untuk produk Flash Sale.',
+ g.daily>0?`Pemakaian voucher dibatasi ${nf.format(g.daily)} transaksi per hari untuk semua user, termasuk kode promo. Kalau kuota hari itu habis, voucher bisa dipakai lagi besok selama masih berlaku.`:null,
  'Voucher nempel di akun. Nggak bisa dipindah ke akun lain, dijual, atau diuangkan.',
  cfg.rules.some(r=>r.on&&r.roles.includes('Reseller'))?null:'Akun reseller nggak dapat voucher otomatis karena sudah dapat harga reseller.',
  'Satu orang satu akun. Voucher bisa dibatalkan kalau ada indikasi penyalahgunaan, misalnya banyak akun dari satu perangkat atau data yang nggak sesuai.',
@@ -1792,12 +1805,12 @@ VIEWS.voucherManual=()=>{
 /* ============================================================
    VIEW: VOUCHER (diperbarui) — tab Otomatis, Kode manual, Aturan main & SnK, Kebutuhan IT
 ============================================================ */
-function avMargin(r){const cats=r.cat==='all'||r.cat==='cross'?SERVICES:[r.cat],m=Math.min(...cats.map(v=>MARGIN[v])),base=r.min||0;
-  const ratio=base>0?avDisc(r,base)/base:(r.ben.type==='rp'?1:r.ben.val/100),lv=ratio<=m/2+1e-9?'a':ratio<=m+1e-9?'t':'x';
-  return {ratio,m,lv,txt:lv==='a'?'Aman':lv==='t'?'Tipis':'Di atas margin',tip:`Potongan terbesar ${pct(ratio)} dari nilai transaksi (dihitung di min. transaksi). Estimasi margin ${cats.length>1?'terkecil, Topup,':AV_CATS[cats[0]]} ${pct(m,0)}.`}}
-const avCost=(r,list)=>sum(list,v=>avDisc(r,Math.max(r.min,v.c.aov||0)));
+function avMargin(r){const ks=avKindsOf(r);let w=null,top=0;ks.forEach(k=>{const p=avPct(r,k)/100,m=MARGIN[avSvc(k)],q=p/m;top=Math.max(top,p);if(!w||q>w.q)w={k,p,m,q}});
+  const lv=w.q<=0.5+1e-9?'a':w.q<=1+1e-9?'t':'x';
+  return {ratio:top,m:w.m,lv,txt:lv==='a'?'Aman':lv==='t'?'Tipis':'Di atas margin',tip:`Paling mepet di ${AV_KINDS[w.k]}: potongan ${pct(w.p)} dari harga, estimasi margin ${AV_CATS[avSvc(w.k)]} ${pct(w.m,0)}.`}}
+const avCost=(r,list)=>sum(list,v=>avDisc(r,Math.max(r.min,v.c.aov||0),avKindC(r,v.c)));
 const avMg=r=>{const g=avMargin(r);return `<span class="mg ${g.lv}" title="${esc(g.tip)}">${g.txt} · ${pct(g.ratio)}</span>`};
-const avSrc=r=>r.usul?'<span class="chip p3" title="Angka usulan baru, belum diputuskan">Usulan</span>':'<span class="chip role" title="Angka voucher yang sudah ada di v4">Dari v4</span>';
+const avSrc=r=>r.usul?'<span class="chip p3" title="Angka usulan baru, belum diputuskan">Usulan</span>':'<span class="chip role" title="Maksimal potongan dari voucher yang sudah ada di v4. Persennya ikut batas per jenis produk">Dari v4</span>';
 
 VIEWS.voucher=()=>{
   const tab=S.avTab||'auto';
@@ -1830,7 +1843,7 @@ function AV_AUTO(){
       <td><button class="avt ${r.on?'on':''}" data-avtog="${esc(r.id)}" aria-pressed="${r.on}" aria-label="${r.on?'Matikan':'Nyalakan'} aturan ${esc(r.name)}"></button></td>
       <td><b>${esc(r.name)}</b><div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;align-items:center"><span class="chip role" title="Prioritas ${r.pri}">P${r.pri}</span>${avSrc(r)}</div>${r.code?`<div style="margin-top:5px"><code>${esc(r.code)}</code></div>`:''}</td>
       <td title="${esc(T.cond(r.p))}">${esc(T.who(r.p))}<div style="color:var(--muted);font-size:12px;margin-top:3px">${r.roles.join(', ')||'Belum ada role'}</div></td>
-      <td><b>${esc(avBen(r))}</b><div style="font-size:12.5px">Min. ${rp(r.min)} · ${esc(AV_CATS[r.cat])}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Berlaku ${esc(avValidL(r))} · ${esc(avCoolL(r))} · kuota ${r.quota?nf.format(r.quota)+' / bulan':'tanpa batas'}</div></td>
+      <td><b>${esc(avBen(r))}</b><div style="font-size:12.5px">${esc(avPctL(r))}</div><div style="font-size:12.5px">Min. ${rp(r.min)} · ${esc(AV_CATS[r.cat])}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Berlaku ${esc(avValidL(r))} · ${esc(avCoolL(r))} · kuota ${r.quota?nf.format(r.quota)+' / bulan':'tanpa batas'}</div></td>
       <td class="r num">${r.on?`<a href="#" data-avlist="${esc(r.id)}|live"><b>${nf.format(o.live.length)}</b> akun</a><div style="font-size:12px;color:var(--muted)">${nf.format(o.month)} terbit 30 hr</div>${o.hold.length?`<div style="font-size:12px"><a href="#" data-avlist="${esc(r.id)}|hold" style="color:var(--warn)">${o.hold.length} ditahan</a></div>`:''}${o.over.length?`<div style="font-size:12px"><a href="#" data-avlist="${esc(r.id)}|over" style="color:var(--bad)">${o.over.length} lewat kuota</a></div>`:''}`:'—'}</td>
       <td class="r"><span class="num">${r.on?rpc(avCost(r,o.live)):'—'}</span><div style="margin-top:4px"><span class="mg ${g.lv}" title="${esc(g.tip)}">${g.txt}</span></div><div style="font-size:12px;color:var(--muted)" class="num">potongan s.d. ${pct(g.ratio)}</div></td>
       <td style="white-space:nowrap"><button class="btn sm" data-avedit="${esc(r.id)}">Edit</button> <button class="btn sm" data-avdup="${esc(r.id)}" title="Duplikat" aria-label="Duplikat aturan ${esc(r.name)}">⧉</button> <button class="btn sm" data-avdel="${esc(r.id)}" title="Hapus" aria-label="Hapus aturan ${esc(r.name)}">${S.avAsk==='del:'+r.id?'Yakin?':'✕'}</button></td></tr>`}).join('')||'<tr><td colspan="7"><div class="empty">Belum ada aturan. Klik "Aturan baru".</div></td></tr>'}
@@ -1841,6 +1854,10 @@ function AV_AUTO(){
       <div class="avrow"><div style="flex:1"><b>Maksimal voucher otomatis aktif per akun</b><div style="color:var(--muted);font-size:12.5px">Kalau satu orang cocok dengan lebih banyak aturan, yang prioritasnya lebih rendah ditahan.</div></div><input class="pph" type="number" min="1" max="5" value="${cfg.g.maxActive}" data-avg="maxActive" aria-label="Maksimal voucher aktif per akun"></div>
       <div class="avrow"><div style="flex:1"><b>Pengingat sebelum hangus</b><div style="color:var(--muted);font-size:12.5px">Hari sebelum hangus. In-app selalu, WA hanya untuk yang opt-in.</div></div><input class="pph" type="number" min="0" max="14" value="${cfg.g.remind}" data-avg="remind" aria-label="Pengingat hari sebelum hangus"></div>
       <div class="avrow"><div style="flex:1"><b>Asumsi voucher yang benar-benar dipakai (%)</b><div style="color:var(--muted);font-size:12.5px">Hanya untuk hitungan biaya di atas. Ganti dengan angka nyata setelah program jalan.</div></div><input class="pph" type="number" min="1" max="100" value="${cfg.g.assume}" data-avg="assume" aria-label="Asumsi persen voucher dipakai"></div>
+      <div class="avrow"><div style="flex:1"><b>Batas diskon untuk akun (%)</b><div style="color:var(--muted);font-size:12.5px">Persen paling besar untuk Beli Akun. Aturan dengan persen lebih tinggi otomatis dipotong ke angka ini.</div></div><input class="pph" type="number" min="0" max="100" step="0.5" value="${cfg.g.capAkun}" data-avg="capAkun" aria-label="Batas diskon akun persen"></div>
+      <div class="avrow"><div style="flex:1"><b>Batas diskon WDP & Membership (%)</b><div style="color:var(--muted);font-size:12.5px">Untuk Weekly Diamond Pass dan Membership.</div></div><input class="pph" type="number" min="0" max="100" step="0.5" value="${cfg.g.capWdp}" data-avg="capWdp" aria-label="Batas diskon WDP dan Membership persen"></div>
+      <div class="avrow"><div style="flex:1"><b>Batas diskon produk lain (%)</b><div style="color:var(--muted);font-size:12.5px">Topup lain, joki, dan produk di luar dua jenis di atas.</div></div><input class="pph" type="number" min="0" max="100" step="0.5" value="${cfg.g.capOther}" data-avg="capOther" aria-label="Batas diskon produk lain persen"></div>
+      <div class="avrow"><div style="flex:1"><b>Batas pemakaian voucher per hari <span class="chip p3" title="Angka usulan baru, belum diputuskan">Usulan</span></b><div style="color:var(--muted);font-size:12.5px">Semua voucher digabung, otomatis maupun kode promo, dihitung dari transaksi Sukses. Isi 0 kalau tanpa batas. Kalau habis, voucher baru bisa dipakai lagi besok jam 00.00 WIB. ${cfg.g.daily>0&&on.length?`Dengan batas ini potongan paling banyak ${rpc(cfg.g.daily*Math.max(...on.map(avUp)))} per hari.`:''}</div></div><input class="pph" type="number" min="0" step="10" value="${cfg.g.daily}" data-avg="daily" aria-label="Batas pemakaian voucher per hari"></div>
       <div class="avrow"><div style="flex:1"><b>Boleh dipakai untuk produk Flash Sale</b><div style="color:var(--muted);font-size:12.5px">Bawaan mati, supaya diskon tidak dobel di harga yang sudah dipotong.</div></div><button class="avt ${cfg.g.flash?'on':''}" data-av="flash" aria-pressed="${cfg.g.flash}" aria-label="Voucher berlaku untuk Flash Sale"></button></div>
     </div>
     <div class="card"><h3>Kalau satu orang cocok dengan beberapa aturan</h3><p class="sub">Hasil hitung dengan pengaturan sekarang</p>
@@ -1913,9 +1930,9 @@ function avFormDraw(){const r=S.avEdit,T=AV_TRIG[r.trig],m=document.getElementBy
     ${T.params.map(q=>q.opts?`<label class="pfl"><span>${esc(q.l)}</span><select id="av_p_${q.k}">${q.opts.map(o=>`<option value="${o}" ${r.p[q.k]===o?'selected':''}>${esc((q.optl||{})[o]||o)}</option>`).join('')}</select></label>`:num('av_p_'+q.k,esc(q.l)+' ('+q.u+')',r.p[q.k])).join('')}
     <div class="w3" style="font-size:13px"><div style="font-weight:500;margin-bottom:8px">Role yang boleh dapat</div><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">${AV_ROLES.map(x=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="av_role_${x}" ${r.roles.includes(x)?'checked':''}> ${x}${x==='Reseller'?' <span style="color:var(--muted)">(sudah dapat harga reseller)</span>':''}</label>`).join('')}<span style="color:var(--muted)">Tamu tidak pernah dapat.</span></div></div></div>
   <div class="avh">Benefit</div><div class="avf">
-    <label class="pfl"><span>Jenis potongan</span><select id="av_btype" data-avre="1"><option value="pct" ${r.ben.type==='pct'?'selected':''}>Diskon persen (%)</option><option value="rp" ${r.ben.type==='rp'?'selected':''}>Potongan nominal (Rp)</option></select></label>
-    ${num('av_bval',r.ben.type==='pct'?'Besar diskon (%)':'Besar potongan (Rp)',r.ben.val,r.ben.type==='pct'?'step="0.5" max="100"':'step="500"')}
-    ${r.ben.type==='pct'?num('av_bmax','Maksimal potongan (Rp)',r.ben.max,'step="500"'):'<div></div>'}
+    <label class="pfl"><span>Jenis potongan</span><select id="av_btype" data-avre="1"><option value="pct" ${r.ben.type==='pct'?'selected':''}>Persen sendiri, dibatasi batas kategori</option><option value="rp" ${r.ben.type==='rp'?'selected':''}>Ikut batas persen kategori</option></select></label>
+    ${num('av_bval',r.ben.type==='pct'?'Persen maksimal aturan (%)':'Up to, maksimal potongan (Rp)',r.ben.val,r.ben.type==='pct'?'step="0.5" max="100"':'step="500"')}
+    ${r.ben.type==='pct'?num('av_bmax','Up to, maksimal potongan (Rp)',r.ben.max,'step="500"'):'<div></div>'}
     ${num('av_min','Minimal transaksi (Rp)',r.min,'step="1000"')}
     <label class="pfl w2"><span>Berlaku untuk</span><select id="av_cat">${Object.entries(AV_CATS).map(([k,l])=>`<option value="${k}" ${r.cat===k?'selected':''}>${esc(l)}</option>`).join('')}</select></label></div>
   <div class="avh">Masa berlaku & batas</div><div class="avf">
@@ -1936,8 +1953,9 @@ function avFormRead(){const r=S.avEdit,g=id=>document.getElementById(id),v=id=>g
 function avPrev(r0){const n=avNorm({rules:[{...r0,on:true}]});if(!n||!n.rules[0])return '';const r=n.rules[0],X=avCtx();let live=[],month=0;
   DB.cust.forEach(c=>{const v=avIssue(r,c,X);if(!v)return;if(REF-v.at<=30*DAY)month++;if(v.live)live.push(v)});
   if(r.trig==='first')month=DB.cust.filter(c=>!c.guest&&r.roles.includes(avRoleOf(c))&&c.age<30).length;
-  return `<b>Pratinjau.</b> ${esc(AV_TRIG[r.trig].cond(r.p))} Voucher berupa ${esc(avBenL(r))}, min. transaksi ${rp(r.min)}, untuk ${esc(AV_CATS[r.cat].toLowerCase())}, berlaku ${esc(avValidL(r))}.
+  return `<b>Pratinjau.</b> ${esc(AV_TRIG[r.trig].cond(r.p))} Voucher berupa ${esc(avBenL(r))} (${esc(avPctL(r))}), min. transaksi ${rp(r.min)}, untuk ${esc(AV_CATS[r.cat].toLowerCase())}, berlaku ${esc(avValidL(r))}.
   <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;align-items:center" class="num"><span><b>${nf.format(live.length)}</b> akun cocok hari ini</span><span><b>${nf.format(month)}</b> terbit dalam 30 hari terakhir</span><span>Biaya maks. <b>${rpc(avCost(r,live))}</b></span>${avMg(r)}</div>
+  ${avUp(r)?`<div style="font-size:12.5px;margin-top:8px">Up to ${rp(avUp(r))} baru tercapai di transaksi ${avKindsOf(r).filter(k=>avPct(r,k)>0).map(k=>AV_KINDS[k]+' '+rp(Math.ceil(avUp(r)/(avPct(r,k)/100)))).join(', ')}. Pasang angka up to yang memang bisa tercapai.</div>`:''}
   <div style="color:var(--muted);font-size:12px;margin-top:6px">Hitungan aturan ini saja, sebelum kena kuota dan batas voucher per akun.</div>`}
 
 /* ---------- tab Aturan main & SnK ---------- */
@@ -1947,6 +1965,8 @@ function AV_SNK(){const cfg=avCfg(),on=cfg.rules.filter(r=>r.on).sort((a,b)=>a.p
    ['Gabung dengan voucher lain',`Satu transaksi satu voucher. Tidak bisa digabung dengan voucher otomatis lain, kode promo publik, atau kode affiliate. ${cfg.g.flash?'Produk Flash Sale boleh pakai voucher.':'Produk Flash Sale tidak bisa pakai voucher.'} Bayar pakai Vexa Credits tetap bisa.`],
    ['Voucher otomatis vs kode promo di checkout','Voucher otomatis dengan potongan terbesar terpasang lebih dulu. Kalau user mengetik kode promo, voucher otomatis dilepas dan kembali ke akunnya.'],
    ['Lewat masa berlaku','Status berubah jadi Kadaluarsa secara otomatis dan voucher hilang dari daftar aktif user. Tidak ada perpanjangan. Aturan yang sama baru bisa terbit lagi setelah jedanya lewat.'],
+   ['Tulisan up to di voucher',`Kartu voucher menampilkan potongan paling besar, misalnya up to Rp 25.000. Potongan sebenarnya tetap persen dari harga: akun ${avPs(cfg.g.capAkun)}, WDP & Membership ${avPs(cfg.g.capWdp)}, produk lain ${avPs(cfg.g.capOther)}. Persennya selalu ditulis di kartu dan di SnK, dan angka up to dipasang di nilai yang memang bisa tercapai.`],
+   ['Batas pemakaian harian habis',cfg.g.daily>0?`Setelah ${nf.format(cfg.g.daily)} transaksi Sukses memakai voucher dalam satu hari, voucher otomatis dan kode promo tidak bisa dipasang sampai jam 00.00 WIB. Voucher tetap di akun dan masa berlakunya tetap jalan. Transaksi yang sudah menunggu pembayaran tidak dibatalkan.`:'Batas harian sedang tidak dipakai (diisi 0).'],
    ['Kuota bulanan aturan habis','Aturan berhenti menerbitkan sampai tanggal 1 bulan berikutnya. Urutan kebagian: siapa yang lebih dulu memenuhi syarat. Voucher yang sudah terbit tetap berlaku.'],
    ['Pembayaran gagal atau kadaluarsa','Voucher dikunci saat checkout dibuat, dipotong saat status Sukses, dan dilepas saat Kadaluarsa atau Gagal. Voucher kembali ke akun dan kuota tidak berkurang.'],
    ['Refund','Refund penuh: voucher dikembalikan 1x kalau masih dalam masa berlaku. Dana yang kembali sebesar yang dibayar customer, bukan harga sebelum potongan. Poin dari transaksi itu ditarik lagi. Refund sebagian: voucher dianggap terpakai.'],
@@ -1966,7 +1986,7 @@ function AV_SNK(){const cfg=avCfg(),on=cfg.rules.filter(r=>r.on).sort((a,b)=>a.p
         <div><div><b>Siapa yang boleh dapat</b><span>Akun yang login, nomor WA sudah terverifikasi OTP, dan role-nya dicentang di aturan. Checkout tamu tidak dapat.</span></div></div>
         <div><div><b>Kuota, prioritas, batas</b><span>Kuota bulanan aturan dicek dulu. Setelah itu aturan yang cocok diurutkan menurut prioritas dan dibatasi ${cfg.g.maxActive} voucher aktif per akun.</span></div></div>
         <div><div><b>Terbit ke akun</b><span>Voucher masuk ke akun tanpa kode dan muncul di panel user. Notifikasi in-app selalu dikirim. WA dan email hanya untuk yang opt-in.</span></div></div>
-        <div><div><b>Dipakai di checkout</b><span>Voucher dengan potongan terbesar terpasang otomatis. User bisa ganti atau melepas. Satu voucher per transaksi.</span></div></div>
+        <div><div><b>Dipakai di checkout</b><span>Voucher dengan potongan terbesar terpasang otomatis. User bisa ganti atau melepas. Satu voucher per transaksi. Potongan dihitung persen dari harga sesuai batas jenis produk (akun ${avPs(cfg.g.capAkun)}, WDP & Membership ${avPs(cfg.g.capWdp)}, produk lain ${avPs(cfg.g.capOther)})${cfg.g.daily>0?`, dan total pemakaian semua voucher dibatasi ${nf.format(cfg.g.daily)} transaksi per hari`:''}.</span></div></div>
         <div><div><b>Kunci, potong, lepas</b><span>Dikunci saat checkout dibuat, dipotong saat Sukses, dilepas saat Kadaluarsa atau Gagal.</span></div></div>
         <div><div><b>Hangus dan terbit ulang</b><span>Lewat masa berlaku status jadi Kadaluarsa. Pengingat dikirim ${cfg.g.remind} hari sebelumnya. Terbit ulang mengikuti jeda tiap aturan.</span></div></div>
       </div></div>
@@ -1987,7 +2007,8 @@ function AV_IT(){
    ['Mesin aturan','Belum ada. Diskon dibuat tangan satu per satu.','Aturan = pemicu + parameter + benefit + masa berlaku + kuota + prioritas. Dicek saat transaksi jadi Sukses dan lewat job harian.'],
    ['Min. transaksi & maks. potongan','Form Tambah Diskon belum punya dua kolom ini.','Dua kolom baru di diskon dan di aturan. Maks. potongan wajib untuk diskon persen.'],
    ['Target per orang','Hanya Tipe Public atau Private, dua-duanya berupa kode.','Voucher terikat ke akun. Tidak ada kode yang bisa disebar.'],
-   ['Batas pemakaian','Maksimum Penggunaan total per kode.','Tambahan batas per akun, per nomor WA, per Game ID, per perangkat, dan kuota bulanan per aturan.'],
+   ['Batas pemakaian','Maksimum Penggunaan total per kode. Batas per hari belum ada.','Tambahan batas per akun, per nomor WA, per Game ID, per perangkat, kuota bulanan per aturan, dan batas harian untuk semua voucher digabung.'],
+   ['Batas persen per jenis produk','Persen diisi per diskon. Belum ada batas yang berlaku untuk semua diskon.','Batas persen untuk akun, WDP & Membership, dan produk lain yang berlaku ke semua aturan. Item WDP dan Membership perlu ditandai supaya kena batasnya sendiri. Kartu voucher menampilkan tulisan up to.'],
    ['Pasang otomatis di checkout','Di checkout vexagame.com ada langkah Kode Voucher, user mengetik kode lalu menekan Pakai. Sesudah login pun sama, belum ada voucher milik akun yang ditawarkan.','Checkout membaca voucher aktif milik akun, memasang yang potongannya terbesar, dan user bisa ganti.'],
    ['Kunci, potong, lepas','Perlu dicek tim IT.','Kunci saat checkout dibuat, potong saat Sukses, lepas saat Kadaluarsa atau Gagal.'],
    ['Status setelah periode lewat','Perlu dicek tim IT.','Status Kadaluarsa otomatis, baik untuk kode maupun voucher per akun.'],
