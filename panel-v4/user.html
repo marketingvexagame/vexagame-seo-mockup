@@ -216,12 +216,12 @@ const REWARDS=[
 ];
 const RWD=Object.fromEntries(REWARDS.map(r=>[r.id,r]));
 const VOUCHERS=[
- {code:'NEWMEMBER',n:'New Member',kind:'Khusus',benefit:'Diskon up to Rp10.000 (topup 1%, WDP & Membership 2%)',min:20000,cat:'Topup Game',target:'Transaksi sukses pertama',limit:{gid:1,wa:1,akun:1,device:3},quota:3000,period:'Berjalan terus',stack:false},
- {code:'KEDUAKALI',n:'Transaksi kedua',kind:'Personal',benefit:'Diskon up to Rp50.000 di kategori lain (akun 5%, joki 1%)',min:30000,cat:'Akun / Joki',target:'New, baru 1 transaksi',limit:{akun:1,wa:1},quota:null,period:'14 hari sejak dikirim',stack:false},
- {code:'KANGENKAMU',n:'Kangen Kamu',kind:'Personal',benefit:'Diskon up to Rp10.000 (topup 1%, WDP & Membership 2%)',min:50000,cat:'Topup Game',target:'At-Risk (31–60 hari tidak transaksi)',limit:{akun:1,wa:1},quota:null,period:'7 hari sejak dikirim',stack:false},
- {code:'COMEBACK',n:'Comeback',kind:'Personal',benefit:'Diskon up to Rp100.000 (akun 5%, WDP & Membership 2%, lainnya 1%)',min:150000,cat:'Semua',target:'Churned dengan LTV ≥ Rp1 jt',limit:{akun:1,wa:1},quota:null,period:'10 hari sejak dikirim',stack:false},
- {code:'ULTAH',n:'Ulang tahun',kind:'Personal',benefit:'Diskon up to Rp100.000 (akun 5%, WDP & Membership 2%, lainnya 1%)',min:50000,cat:'Semua',target:'Member yang ulang tahun bulan ini',limit:{akun:1},quota:null,period:'Bulan ulang tahun',stack:false},
- {code:'VEXAOKT',n:'Promo bulanan',kind:'Publik',benefit:'Diskon 1% maks. Rp15.000',min:100000,cat:'Semua',target:'Semua customer',limit:{akun:1,wa:1},quota:1500,period:'1–31 Okt 2026',stack:false},
+ {code:'NEWMEMBER',n:'New Member',kind:'Khusus',benefit:'WDP & Membership 2% up to Rp20.000 · Semua Produk 1% up to Rp10.000',min:20000,cat:'Topup Game',target:'Transaksi sukses pertama',limit:{gid:1,wa:1,akun:1,device:3},quota:3000,period:'Berjalan terus',stack:false},
+ {code:'KEDUAKALI',n:'Transaksi kedua',kind:'Personal',benefit:'Akun 5% up to Rp50.000 · WDP & Membership 2% up to Rp20.000 · Semua Produk 1% up to Rp10.000',min:30000,cat:'Akun / Joki',target:'New, baru 1 transaksi',limit:{akun:1,wa:1},quota:null,period:'14 hari sejak dikirim',stack:false},
+ {code:'KANGENKAMU',n:'Kangen Kamu',kind:'Personal',benefit:'WDP & Membership 2% up to Rp20.000 · Semua Produk 1% up to Rp10.000',min:50000,cat:'Topup Game',target:'At-Risk (31–60 hari tidak transaksi)',limit:{akun:1,wa:1},quota:null,period:'7 hari sejak dikirim',stack:false},
+ {code:'COMEBACK',n:'Comeback',kind:'Personal',benefit:'Akun 5% up to Rp100.000 · WDP & Membership 2% up to Rp40.000 · Semua Produk 1% up to Rp20.000',min:150000,cat:'Semua',target:'Churned dengan LTV ≥ Rp1 jt',limit:{akun:1,wa:1},quota:null,period:'10 hari sejak dikirim',stack:false},
+ {code:'ULTAH',n:'Ulang tahun',kind:'Personal',benefit:'Akun 5% up to Rp100.000 · WDP & Membership 2% up to Rp40.000 · Semua Produk 1% up to Rp20.000',min:50000,cat:'Semua',target:'Member yang ulang tahun bulan ini',limit:{akun:1},quota:null,period:'Bulan ulang tahun',stack:false},
+ {code:'VEXAOKT',n:'Promo bulanan',kind:'Publik',benefit:'Semua Produk 1% maks. Rp15.000',min:100000,cat:'Semua',target:'Semua customer',limit:{akun:1,wa:1},quota:1500,period:'1–31 Okt 2026',stack:false},
 ];
 const SRC_UTM={Direct:'-','Paid Ads':'google_ads',Sosmed:'tiktok',Affiliate:'affiliate',Reseller:'-'};
 const STL={Berhasil:'Sukses',Pending:'Menunggu Pembayaran',Gagal:'Gagal'};
@@ -491,11 +491,16 @@ function computeActions(){ACTIONS={};RULES.forEach(r=>ACTIONS[r.id]=[]);DB.cust.
    jadi perubahan di admin langsung kelihatan di sisi user.
    Semua angka benefit bisa diubah dari admin: Promo > Voucher > Otomatis.
 ============================================================ */
-const AV_STORE='autov3';
+const AV_STORE='autov4';
 const AV_CATS={all:'Semua produk',Topup:'Topup Game','Jual Akun':'Beli Akun',Joki:'Joki',cross:'Kategori selain transaksi pertama'};
 const AV_ROLES=['Member','Affiliate','Reseller'];
 /* Batas persen per jenis produk. WDP & Membership masuk kategori Topup, tapi punya batas persen sendiri. */
 const AV_KINDS={Topup:'Topup Game',WDP:'WDP & Membership','Jual Akun':'Beli Akun',Joki:'Joki'};
+/* Pecah per produk: satu aturan terbit jadi beberapa voucher, tiap voucher cuma punya satu persen.
+   A = khusus akun, W = khusus WDP & Membership, S = semua produk.
+   Pecahan dari satu aturan dihitung satu paket: begitu satu terpakai, pecahan lainnya hangus. */
+const AV_VAR={A:{k:'Jual Akun',sfx:'Akun',code:'AKUN',cat:'Beli Akun'},W:{k:'WDP',sfx:'WDP',code:'WDP',cat:'WDP & Membership'},S:{k:null,sfx:'Semua Produk',code:'ALL',cat:'Semua produk'}};
+const AV_SPLIT={all:'Akun, WDP & Membership, dan Semua Produk',Topup:'WDP & Membership dan Semua Produk','Jual Akun':'Akun dan Semua Produk',Joki:'Semua Produk saja',cross:'Semua Produk, plus Akun dan WDP di luar kategori transaksi pertama'};
 const avSvc=k=>k==='WDP'?'Topup':k;
 const avCapOf=(g,k)=>k==='Jual Akun'?g.capAkun:k==='WDP'?g.capWdp:g.capOther;
 const avRoleOf=c=>c.role==='Basic'?'Member':c.role==='Affiliate'?'Affiliate':'Reseller';
@@ -564,12 +569,12 @@ const AV_TRIG={
 
 /* Aturan bawaan. usul:true = angka usulan baru. Yang lain memakai angka voucher yang sudah ada di v4. */
 const AV_DEFAULT={v:2,g:{maxActive:2,remind:2,assume:30,flash:false,capAkun:5,capWdp:2,capOther:1,daily:100},rules:[
- {id:'newmember',code:'NEWMEMBER',name:'Sambutan member baru',title:'New Member',on:true,trig:'first',p:{},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:10000},min:20000,cat:'Topup',valid:30,cool:'once',quota:1000,pri:1},
+ {id:'newmember',code:'NEWMEMBER',name:'Sambutan member baru',title:'New Member',on:true,trig:'first',p:{},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:20000},min:20000,cat:'Topup',valid:30,cool:'once',quota:1000,pri:1},
  {id:'keduakali',code:'KEDUAKALI',name:'Dorong transaksi kedua',title:'Voucher transaksi kedua',on:true,trig:'second',p:{after:3},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:50000},min:30000,cat:'cross',valid:14,cool:'once',quota:500,pri:2},
  {id:'ultah',code:'ULTAH',name:'Ulang tahun',title:'Voucher ulang tahun',on:true,trig:'bday',p:{},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:100000},min:50000,cat:'all',valid:'eom',cool:365,quota:300,pri:3},
  {id:'sultan',code:'TOPSPENDER',name:'Belanja terbanyak bulan lalu',title:'Top Spender',on:true,usul:true,trig:'top',p:{n:10,min:500000},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:200000},min:200000,cat:'all',valid:14,cool:30,quota:10,pri:4},
- {id:'setia',code:'SETIA',name:'Member setia',title:'Member Setia',on:true,usul:true,trig:'loyal',p:{n:6,active:30},roles:['Member','Affiliate'],ben:{type:'pct',val:2,max:50000},min:100000,cat:'all',valid:'eom',cool:30,quota:300,pri:5},
- {id:'kangen',code:'KANGENKAMU',name:'Mulai jarang transaksi',title:'Kangen Kamu',on:true,trig:'risk',p:{from:31},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:10000},min:50000,cat:'Topup',valid:7,cool:90,quota:500,pri:6},
+ {id:'setia',code:'SETIA',name:'Member setia',title:'Member Setia',on:true,usul:true,trig:'loyal',p:{n:6,active:30},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:50000},min:100000,cat:'all',valid:'eom',cool:30,quota:300,pri:5},
+ {id:'kangen',code:'KANGENKAMU',name:'Mulai jarang transaksi',title:'Kangen Kamu',on:true,trig:'risk',p:{from:31},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:20000},min:50000,cat:'Topup',valid:7,cool:90,quota:500,pri:6},
  {id:'comeback',code:'COMEBACK',name:'Win-back member lama',title:'Selamat datang kembali',on:true,trig:'churn',p:{days:60,ltv:1000000},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:100000},min:150000,cat:'all',valid:10,cool:180,quota:200,pri:7},
  {id:'naiktitle',code:'NAIKTITLE',name:'Hadiah naik title',title:'Hadiah naik title',on:false,usul:true,trig:'tier',p:{tier:'any'},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:50000},min:100000,cat:'all',valid:30,cool:'once',quota:200,pri:8},
 ]};
@@ -586,20 +591,25 @@ function avTell(){try{if(window.parent&&window.parent!==window)window.parent.pos
 function avSave(cfg){AV_CFG=avNorm(cfg)||avNorm(AV_DEFAULT);AV_PLAN=null;store.set(AV_STORE,AV_CFG);avTell()}
 function avReset(){store.del(AV_STORE);AV_CFG=avNorm(AV_DEFAULT);AV_PLAN=null;avTell()}
 
-/* Semua voucher dihitung persen dari harga, dibatasi batas persen jenis produknya, lalu dibatasi "up to" (maksimal potongan). */
+/* Tiap pecahan dihitung persen dari harga, lalu dibatasi "up to" miliknya. Up to pecahan yang persennya lebih kecil ikut mengecil, jadi semuanya tercapai di harga yang sama. */
 const avUp=r=>r.ben.type==='rp'?r.ben.val:r.ben.max;
-const avPct=(r,k)=>{const cap=avCapOf(avCfg().g,k);return r.ben.type==='rp'?cap:Math.min(r.ben.val,cap)};
 const avPs=x=>String(Math.round(x*100)/100).replace('.',',')+'%';
-const avKindsOf=(r,c)=>r.cat==='Topup'?['Topup','WDP']:r.cat==='Jual Akun'?['Jual Akun']:r.cat==='Joki'?['Joki']:r.cat==='cross'&&c&&c.n&&c.firstSvc!=='Joki'?['Jual Akun','WDP','Topup'].filter(k=>avSvc(k)!==c.firstSvc):['Jual Akun','WDP','Topup'];
+const avVarPct=(r,x)=>{const g=avCfg().g,cap=x==='A'?g.capAkun:x==='W'?g.capWdp:g.capOther;return r.ben.type==='rp'?cap:Math.min(r.ben.val,cap)};
+function avVars(r,c){const ids=r.cat==='Topup'?['W','S']:r.cat==='Jual Akun'?['A','S']:r.cat==='Joki'?['S']:['A','W','S'];
+  const sp=avVarPct(r,'S'),all=ids.map(x=>({x,pct:avVarPct(r,x)})).filter(v=>v.pct>0&&(v.x==='S'||v.pct>sp)),top=Math.max(0,...all.map(v=>v.pct)),U=avUp(r);
+  return all.filter(v=>!(r.cat==='cross'&&c&&c.n&&v.x!=='S'&&avSvc(AV_VAR[v.x].k)===c.firstSvc)).map(v=>{const d=AV_VAR[v.x];
+    return {x:v.x,k:d.k,pct:v.pct,title:r.title+' '+d.sfx,code:(r.code||String(r.id).toUpperCase())+'-'+d.code,cat:d.cat,up:U?Math.max(1000,Math.round(U*v.pct/top/1000)*1000):0}})}
+const avVarL=v=>`Diskon ${avPs(v.pct)}${v.up?' up to '+rp(v.up):''}`;
+/* Pecahan yang kena untuk satu jenis produk: yang khusus jenis itu atau Semua Produk, diambil yang potongannya paling besar. */
+function avPick(r,a,k,c){let b=null;avVars(r,c).forEach(v=>{if(v.x!=='S'&&v.k!==k)return;const d=Math.min(v.up||Infinity,Math.round(a*v.pct/100));if(!b||d>b.d||(d===b.d&&v.pct>b.v.pct))b={v,d}});return b}
+const avPct=(r,k,c)=>Math.max(0,...avVars(r,c).filter(v=>v.x==='S'||v.k===k).map(v=>v.pct));
 const avKindC=(r,c)=>r.cat==='all'?(c&&c.firstSvc)||'Topup':r.cat==='cross'?SERVICES.find(v=>!c||v!==c.firstSvc)||'Topup':r.cat;
-const avPctL=(r,c)=>{const k=avKindsOf(r,c);if(k.length===1)return avPs(avPct(r,k[0]))+' dari harga';
-  return k.map(x=>(x==='Jual Akun'?'akun':x==='WDP'?'WDP & Membership':r.cat==='Topup'?'topup lain':'produk lain')+' '+avPs(avPct(r,x))).join(', ')};
+const avPctL=(r,c)=>avVars(r,c).map(v=>(v.x==='A'?'akun':v.x==='W'?'WDP & Membership':'semua produk')+' '+avPs(v.pct)).join(', ');
 const avBen=r=>avUp(r)?`Diskon up to ${rp(avUp(r))}`:`Diskon ${avPctL(r)}`;
 const avBenL=r=>{const x=avBen(r);return x[0].toLowerCase()+x.slice(1)};
-const avBig=r=>{const v=avUp(r);return v?'Rp'+(v>=1e6?String(Math.round(v/1e5)/10).replace('.',',')+'jt':v>=1000?String(Math.round(v/100)/10).replace('.',',')+'rb':v):avPs(avPct(r,avKindsOf(r)[0]))};
-const avDisc=(r,a,k)=>Math.min(avUp(r)||Infinity,Math.round(a*avPct(r,k||avKindsOf(r)[0])/100));
-const avCatOK=(r,c,v)=>r.cat==='all'||(r.cat==='cross'?v!==c.firstSvc:r.cat===v);
-const avCatL=(r,c)=>r.cat!=='cross'||!c||!c.n?AV_CATS[r.cat]:SERVICES.filter(v=>v!==c.firstSvc).map(v=>AV_CATS[v]).join(' dan ');
+const avBig=(r,c)=>{const vs=avVars(r,c),v=Math.max(0,...vs.map(x=>x.up));return v?'Rp'+(v>=1e6?String(Math.round(v/1e5)/10).replace('.',',')+'jt':v>=1000?String(Math.round(v/100)/10).replace('.',',')+'rb':v):avPs(Math.max(0,...vs.map(x=>x.pct)))};
+const avDisc=(r,a,k,c)=>{const p=avPick(r,a,k,c);return p?p.d:0};
+const avCatL=(r,c)=>avVars(r,c).map(v=>v.cat).join(', ');
 const avValidL=r=>r.valid==='eom'?'sampai akhir bulan':r.valid+' hari sejak terbit';
 const avCoolL=r=>r.cool==='once'?'1x per akun':'1x tiap '+r.cool+' hari';
 
@@ -631,17 +641,18 @@ function avNext(c){if(c.guest)return [];const X=avCtx(),m=avMine(c),has=new Set(
   return avCfg().rules.filter(r=>r.on&&!has.has(r.id)&&r.roles.includes(avRoleOf(c))&&AV_TRIG[r.trig].prog).map(r=>{let p=null;try{p=AV_TRIG[r.trig].prog(c,r.p,X)}catch(e){}return p?{r,p}:null}).filter(Boolean)}
 /* Checkout: pilih voucher dengan potongan terbesar untuk keranjang ini. */
 function avBest(c,list,v,a){const rows=list.map(x=>{const r=x.r;let ok=true,why='';
-    if(!avCatOK(r,c,avSvc(v))){ok=false;why=`khusus ${avCatL(r,c)}`}else if(a<r.min){ok=false;why=`min. transaksi ${rp(r.min)}`}
-    return {x,ok,why,disc:ok?avDisc(r,a,v):0}});
+    const pk=avPick(r,a,v,c);if(!pk){ok=false;why=`khusus ${avCatL(r,c)}`}else if(a<r.min){ok=false;why=`min. transaksi ${rp(r.min)}`}
+    return {x,ok,why,disc:ok?pk.d:0,pv:pk?pk.v:null}});
   const best=rows.filter(q=>q.ok).sort((p,q)=>q.disc-p.disc||p.x.exp-q.x.exp)[0]||null;return {rows,best}}
 /* SnK untuk customer. Dipakai panel user dan pratinjau di admin, jadi teksnya selalu sama. */
 function avSnk(cfg){const g=cfg.g;return [
  'Voucher otomatis cuma buat akun yang login dan nomor WhatsApp-nya sudah terverifikasi. Checkout tanpa login nggak dapat voucher ini.',
  'Voucher masuk sendiri ke akunmu begitu syaratnya terpenuhi. Nggak perlu masukin kode.',
- `Maksimal ${g.maxActive} voucher otomatis aktif sekaligus di satu akun. Voucher berikutnya masuk setelah ada yang terpakai atau hangus.`,
+ 'Satu voucher bisa datang dalam beberapa pilihan, misalnya khusus Akun, khusus WDP & Membership, dan Semua Produk. Tiap pilihan punya satu persen sendiri. Pilihan itu satu paket, jadi begitu salah satu terpakai, pilihan lainnya ikut hangus.',
+ `Maksimal ${g.maxActive} paket voucher otomatis aktif sekaligus di satu akun. Paket berikutnya masuk setelah ada yang terpakai atau hangus.`,
  'Satu transaksi cuma bisa pakai satu voucher. Nggak bisa digabung dengan voucher lain, kode promo, atau kode affiliate.',
  'Di checkout, voucher dengan potongan paling besar langsung kepasang. Kamu bebas ganti ke voucher lain atau melepasnya.',
- `Tulisan "up to" di voucher itu potongan paling besar yang bisa kamu dapat. Potongannya dihitung persen dari harga produk per transaksi, sebelum biaya pembayaran: paling besar ${avPs(g.capAkun)} untuk akun, ${avPs(g.capWdp)} untuk WDP dan Membership, dan ${avPs(g.capOther)} untuk produk lain. Persen tiap voucher tertulis di kartunya.`,
+ `Tulisan "up to" di voucher itu potongan paling besar yang bisa kamu dapat. Potongannya dihitung persen dari harga produk per transaksi, sebelum biaya pembayaran: ${avPs(g.capAkun)} untuk voucher khusus akun, ${avPs(g.capWdp)} untuk voucher khusus WDP dan Membership, dan ${avPs(g.capOther)} untuk voucher Semua Produk. Persen tiap voucher tertulis di kartunya.`,
  'Tiap voucher punya minimal transaksi, kategori produk, dan masa berlaku sendiri. Lewat masa berlaku, voucher hangus dan nggak bisa diperpanjang.',
  'Kalau pembayaran gagal atau kadaluarsa, voucher balik lagi ke akunmu selama masa berlakunya belum habis.',
  'Kalau transaksi di-refund penuh, voucher dikembalikan satu kali selama masih berlaku. Dana yang kembali sebesar yang kamu bayar.',
@@ -906,22 +917,22 @@ function avTeaser(){const m=avMine(U).got;if(!m.length)return '';const b=m[0],dl
   return `<div class="note mt" style="display:flex;justify-content:space-between;align-items:center;gap:16px"><span><b>${m.length} voucher</b> sudah masuk ke akunmu. ${esc(b.r.title)}, ${esc(avBenL(b.r))}, berlaku ${dl<=1?'sampai besok':dl+' hari lagi'}.</span><button class="btn sm" data-go="voucher">Lihat voucher</button></div>`}
 function ckRes(){const ck=S.ck||(S.ck={v:'Topup',a:100000}),{got,pub}=vouchersFor(U),a=Math.max(0,+ck.a||0),B=avBest(U,got,ck.v,a);
   const pd=a>=pub.min?Math.min(pub.max,Math.round(a*pub.pctv/100)):0,bd=B.best?B.best.disc:0;
-  let h=B.best?`<div class="note"><b>${esc(B.best.x.r.title)}</b> langsung kepasang. Potongan <b class="num">${rp(bd)}</b>, kamu bayar <b class="num">${rp(a-bd)}</b> dari harga ${rp(a)}.</div>`
+  let h=B.best?`<div class="note"><b>${esc(B.best.pv?B.best.pv.title:B.best.x.r.title)}</b>${B.best.pv?' ('+avPs(B.best.pv.pct)+')':''} langsung kepasang. Potongan <b class="num">${rp(bd)}</b>, kamu bayar <b class="num">${rp(a-bd)}</b> dari harga ${rp(a)}.</div>`
     :`<div class="note warn">${got.length?'Belum ada voucher otomatis yang cocok buat belanjaan ini.':'Kamu belum punya voucher otomatis.'} Kamu bayar <b class="num">${rp(a)}</b>.</div>`;
   const others=B.rows.filter(q=>!B.best||q.x!==B.best.x);
-  if(others.length)h+=`<div class="chk" style="margin-top:12px">${others.map(q=>`<div><span class="${q.ok?'ok':'no'}">${q.ok?'○':'✕'}</span><span><b>${esc(q.x.r.title)}</b> ${q.ok?`bisa dipakai juga, tapi potongannya lebih kecil (${rp(q.disc)}). Tetap aman di akunmu buat transaksi berikutnya.`:`nggak kepakai di sini karena ${esc(q.why)}.`}</span></div>`).join('')}</div>`;
+  if(others.length)h+=`<div class="chk" style="margin-top:12px">${others.map(q=>`<div><span class="${q.ok?'ok':'no'}">${q.ok?'○':'✕'}</span><span><b>${esc(q.ok&&q.pv?q.pv.title:q.x.r.title)}</b> ${q.ok?`bisa dipakai juga, tapi potongannya lebih kecil (${rp(q.disc)}). Tetap aman di akunmu buat transaksi berikutnya.`:`nggak kepakai di sini karena ${esc(q.why)}.`}</span></div>`).join('')}</div>`;
   h+=`<div style="font-size:13px;color:var(--muted);margin-top:12px">${!B.best?(pd?`Kode promo ${pub.code} bisa dipakai di belanjaan ini, potongannya ${rp(pd)}.`:'Kode promo juga belum bisa dipakai di harga ini.'):pd>bd?`Kode promo ${pub.code} kasih potongan lebih besar (${rp(pd)}). Kalau kodenya kamu masukin, voucher otomatis dilepas dan balik ke akunmu.`:`Satu transaksi cuma bisa pakai satu voucher${pd?`. Kode promo ${pub.code} di belanjaan ini potongannya ${rp(pd)}`:''}.`}</div>`;
   return h}
 V.voucher=()=>{
   const {cfg,got,hold,next,pub,used,gone}=vouchersFor(U),res=U.role.startsWith('Reseller'),ck=S.ck||(S.ck={v:'Topup',a:100000});
-  const card=v=>{const r=v.r,dl=daysLeft(v.exp),soon=dl<=cfg.g.remind,cl=avCatL(r,U);
-    return `<div class="vch"><div class="l"><div style="text-align:center;line-height:1.15">${avUp(r)?'<small style="display:block;font-size:11px;font-weight:800;letter-spacing:.08em">UP TO</small>':''}${esc(avBig(r))}</div></div><div class="b"><b>${esc(r.title)}</b> <span class="pill p-ok" style="margin-left:6px">Otomatis</span>${soon?` <span class="pill p-wait">${dl<=1?'Hangus besok':'Sisa '+dl+' hari'}</span>`:''}<p>${esc(avBen(r))} untuk ${esc(cl==='Semua produk'?'semua produk':cl)}</p><small>Potongan ${esc(avPctL(r,U))} · Min. transaksi ${rp(r.min)} · berlaku sampai ${dfmt(v.exp)} · 1x pakai</small><div style="font-size:12.5px;color:#D4D4D8;margin-top:6px">${esc(avWhy(v))}.</div></div><div class="a"><button class="btn sm" data-usev="${esc(r.id)}">Pakai</button></div></div>`};
+  const card=v=>{const r=v.r,dl=daysLeft(v.exp),soon=dl<=cfg.g.remind,vs=avVars(r,U),big=avBig(r,U);
+    return `<div class="vch"><div class="l"><div style="text-align:center;line-height:1.15">${vs.some(x=>x.up)?'<small style="display:block;font-size:11px;font-weight:800;letter-spacing:.08em">UP TO</small>':''}${esc(big)}</div></div><div class="b"><b>${esc(r.title)}</b> <span class="pill p-ok" style="margin-left:6px">Otomatis</span>${soon?` <span class="pill p-wait">${dl<=1?'Hangus besok':'Sisa '+dl+' hari'}</span>`:''}<p>${vs.length>1?`${vs.length} pilihan voucher, pakai salah satu. Di checkout yang potongannya paling besar langsung kepasang.`:vs[0]?esc(avVarL(vs[0]))+' untuk '+esc(vs[0].cat.toLowerCase()):''}</p>${vs.length>1?`<div style="display:grid;gap:4px;margin:0 0 10px">${vs.map(x=>`<div style="font-size:13.5px"><b style="font-size:13.5px">${esc(x.title)}</b> <span style="color:#D4D4D8">· ${esc(avVarL(x))} · ${esc(x.x==='S'?'semua produk':'khusus '+x.cat)}</span></div>`).join('')}</div>`:''}<small>Min. transaksi ${rp(r.min)} · berlaku sampai ${dfmt(v.exp)} · 1x pakai${vs.length>1?', pilihan lainnya ikut hangus':''}</small><div style="font-size:12.5px;color:#D4D4D8;margin-top:6px">${esc(avWhy(v))}.</div></div><div class="a"><button class="btn sm" data-usev="${esc(r.id)}">Pakai</button></div></div>`};
   const mine=avCfg().rules.filter(r=>r.on&&r.roles.includes(avRoleOf(U))).sort((a,b)=>a.pri-b.pri);
   return `<h1 class="pt">Voucher Saya</h1><p class="ps">Voucher masuk sendiri ke akunmu begitu syaratnya terpenuhi. Nggak perlu masukin kode, tinggal pakai di checkout.</p>
   <div style="display:grid;gap:16px">${got.map(card).join('')||`<div class="card"><div class="empty" style="padding:30px"><h3 style="color:var(--ink);margin:0 0 6px">${res&&!mine.length?'Akun reseller nggak dapat voucher otomatis':'Belum ada voucher otomatis buat kamu'}</h3><p style="max-width:56ch;margin:0 auto">${res&&!mine.length?'Keuntunganmu sudah ada di harga reseller. Kode promo di bawah tetap bisa dipakai.':'Voucher muncul di sini begitu kamu memenuhi syaratnya. Cara dapatnya ada di bawah.'}</p></div></div>`}</div>
   ${hold.length?`<div class="note warn mt">${hold.length} voucher lagi nunggu giliran, yaitu <b>${hold.map(v=>esc(v.r.title)).join(', ')}</b>. Maksimal ${cfg.g.maxActive} voucher otomatis aktif sekaligus. Yang ini masuk begitu salah satu voucher di atas terpakai atau hangus.</div>`:''}
   ${got.some(v=>v.r.trig==='first')?`<div class="card mt"><h3>Syarat voucher New Member</h3><p class="sub">Supaya adil, voucher ini dicek otomatis saat checkout</p><div class="chk">${['Hanya untuk transaksi sukses pertama','1x per Game ID tujuan (walau dari akun lain)','1x per nomor WhatsApp','1x per akun','Maks. 3 akun per perangkat'].map(x=>`<div><span class="ok">✓</span>${x}</div>`).join('')}</div></div>`:''}
-  ${next.length?`<h2 class="st">Voucher yang bisa kamu kejar</h2><div class="g3">${next.map(({r,p})=>`<div class="tc"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="font-size:15px">${esc(r.title)}</b><span class="rbadge">${avUp(r)?'up to ':''}${esc(avBig(r))}</span></div><small>${esc(avBen(r))} · ${esc(avPctL(r))} · min. ${rp(r.min)}</small><div class="prog" style="margin:14px 0 8px"><i style="width:${Math.round(p.pct*100)}%"></i></div><div style="font-size:13px;color:#D4D4D8">${esc(p.txt)}</div></div>`).join('')}</div>`:''}
+  ${next.length?`<h2 class="st">Voucher yang bisa kamu kejar</h2><div class="g3">${next.map(({r,p})=>`<div class="tc"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="font-size:15px">${esc(r.title)}</b><span class="rbadge">${avUp(r)?'up to ':''}${esc(avBig(r,U))}</span></div><small>${avVars(r,U).length} pilihan voucher · ${esc(avPctL(r,U))} · min. ${rp(r.min)}</small><div class="prog" style="margin:14px 0 8px"><i style="width:${Math.round(p.pct*100)}%"></i></div><div style="font-size:13px;color:#D4D4D8">${esc(p.txt)}</div></div>`).join('')}</div>`:''}
   <h2 class="st">Kode promo</h2>
   <div class="vch"><div class="l">${pub.big}</div><div class="b"><b>${esc(pub.t)}</b> <span class="pill p-mute" style="margin-left:6px">Pakai kode</span><p>${esc(pub.d)}</p><small>Min. transaksi ${rp(pub.min)} · ${esc(pub.cat)} · ${esc(pub.lim)} · berlaku sampai ${dfmt(pub.exp)}</small></div><div class="a"><code class="cd">${esc(pub.code)}</code><button class="btn sm" data-copy="${esc(pub.code)}">Salin</button></div></div>
   <h2 class="st">Coba hitung di checkout</h2>
@@ -935,7 +946,7 @@ V.voucher=()=>{
   ${gone.length?`<h2 class="st">Sudah hangus</h2><div class="tbl"><table><thead><tr><th>Voucher</th><th>Potongan</th><th>Masuk</th><th>Hangus</th><th></th></tr></thead><tbody>${gone.map(v=>`<tr><td>${esc(v.r.title)}</td><td>${esc(avBen(v.r))}</td><td>${dfmt(v.at)}</td><td>${dfmt(v.exp)}</td><td><span class="pill p-mute">Lewat masa berlaku</span></td></tr>`).join('')}</tbody></table></div>`:''}
   <h2 class="st">Syarat & ketentuan voucher otomatis</h2>
   <div class="card"><h3>Ketentuan umum</h3><p class="sub">Berlaku untuk semua voucher yang masuk otomatis ke akunmu</p><ol style="margin:0;padding-left:22px;display:grid;gap:8px;font-size:14px;color:#E4E4E7">${avSnk(cfg).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>
-  ${mine.length?`<div class="tbl mt"><table><thead><tr><th>Voucher</th><th>Siapa yang dapat</th><th>Potongan</th><th class="r">Min. transaksi</th><th>Berlaku untuk</th><th>Masa berlaku</th></tr></thead><tbody>${mine.map(r=>`<tr><td><b>${esc(r.title)}</b></td><td style="white-space:normal;min-width:240px">${esc(AV_TRIG[r.trig].who(r.p))}</td><td style="white-space:normal">${esc(avBen(r))}<div style="font-size:12.5px;color:#A1A1AA">${esc(avPctL(r,U))}</div></td><td class="r num">${rp(r.min)}</td><td style="white-space:normal">${esc(avCatL(r,U))}</td><td style="white-space:normal">${esc(avValidL(r))}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+  ${mine.length?`<div class="tbl mt"><table><thead><tr><th>Voucher</th><th>Siapa yang dapat</th><th>Potongan</th><th class="r">Min. transaksi</th><th>Berlaku untuk</th><th>Masa berlaku</th></tr></thead><tbody>${mine.map(r=>{const vs=avVars(r,U),n=vs.length||1,sp=n>1?` rowspan="${n}"`:'';return (vs.length?vs:[null]).map((v,i)=>`<tr><td><b>${esc(v?v.title:r.title)}</b></td>${i?'':`<td${sp} style="white-space:normal;min-width:240px">${esc(AV_TRIG[r.trig].who(r.p))}</td>`}<td style="white-space:normal">${v?esc(avVarL(v)):'—'}</td>${i?'':`<td class="r num"${sp}>${rp(r.min)}</td>`}<td style="white-space:normal">${v?esc(v.cat):'—'}</td>${i?'':`<td${sp} style="white-space:normal">${esc(avValidL(r))}</td>`}</tr>`).join('')}).join('')}</tbody></table></div>`:''}`;
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-usev],[data-ckq]');if(!el)return;
   if(el.dataset.usev){const r=avCfg().rules.find(x=>x.id===el.dataset.usev);toast(r?`${r.title} dipasang di checkout (prototipe)`:'Voucher dipasang di checkout')}
