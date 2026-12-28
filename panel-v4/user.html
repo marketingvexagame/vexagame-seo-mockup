@@ -491,7 +491,7 @@ function computeActions(){ACTIONS={};RULES.forEach(r=>ACTIONS[r.id]=[]);DB.cust.
    jadi perubahan di admin langsung kelihatan di sisi user.
    Semua angka benefit bisa diubah dari admin: Promo > Voucher > Otomatis.
 ============================================================ */
-const AV_STORE='autov2';
+const AV_STORE='autov3';
 const AV_CATS={all:'Semua produk',Topup:'Topup Game','Jual Akun':'Beli Akun',Joki:'Joki',cross:'Kategori selain transaksi pertama'};
 const AV_ROLES=['Member','Affiliate','Reseller'];
 /* Batas persen per jenis produk. WDP & Membership masuk kategori Topup, tapi punya batas persen sendiri. */
@@ -565,13 +565,13 @@ const AV_TRIG={
 /* Aturan bawaan. usul:true = angka usulan baru. Yang lain memakai angka voucher yang sudah ada di v4. */
 const AV_DEFAULT={v:2,g:{maxActive:2,remind:2,assume:30,flash:false,capAkun:5,capWdp:2,capOther:1,daily:100},rules:[
  {id:'newmember',code:'NEWMEMBER',name:'Sambutan member baru',title:'New Member',on:true,trig:'first',p:{},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:10000},min:20000,cat:'Topup',valid:30,cool:'once',quota:1000,pri:1},
- {id:'keduakali',code:'KEDUAKALI',name:'Dorong transaksi kedua',title:'Voucher transaksi kedua',on:true,trig:'second',p:{after:3},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:20000},min:30000,cat:'cross',valid:14,cool:'once',quota:500,pri:2},
- {id:'ultah',code:'ULTAH',name:'Ulang tahun',title:'Voucher ulang tahun',on:true,trig:'bday',p:{},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:25000},min:50000,cat:'all',valid:'eom',cool:365,quota:300,pri:3},
- {id:'sultan',code:'TOPSPENDER',name:'Belanja terbanyak bulan lalu',title:'Top Spender',on:true,usul:true,trig:'top',p:{n:10,min:500000},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:30000},min:200000,cat:'all',valid:14,cool:30,quota:10,pri:4},
- {id:'setia',code:'SETIA',name:'Member setia',title:'Member Setia',on:true,usul:true,trig:'loyal',p:{n:6,active:30},roles:['Member','Affiliate'],ben:{type:'pct',val:2,max:10000},min:100000,cat:'all',valid:'eom',cool:30,quota:300,pri:5},
+ {id:'keduakali',code:'KEDUAKALI',name:'Dorong transaksi kedua',title:'Voucher transaksi kedua',on:true,trig:'second',p:{after:3},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:50000},min:30000,cat:'cross',valid:14,cool:'once',quota:500,pri:2},
+ {id:'ultah',code:'ULTAH',name:'Ulang tahun',title:'Voucher ulang tahun',on:true,trig:'bday',p:{},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:100000},min:50000,cat:'all',valid:'eom',cool:365,quota:300,pri:3},
+ {id:'sultan',code:'TOPSPENDER',name:'Belanja terbanyak bulan lalu',title:'Top Spender',on:true,usul:true,trig:'top',p:{n:10,min:500000},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:200000},min:200000,cat:'all',valid:14,cool:30,quota:10,pri:4},
+ {id:'setia',code:'SETIA',name:'Member setia',title:'Member Setia',on:true,usul:true,trig:'loyal',p:{n:6,active:30},roles:['Member','Affiliate'],ben:{type:'pct',val:2,max:50000},min:100000,cat:'all',valid:'eom',cool:30,quota:300,pri:5},
  {id:'kangen',code:'KANGENKAMU',name:'Mulai jarang transaksi',title:'Kangen Kamu',on:true,trig:'risk',p:{from:31},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:10000},min:50000,cat:'Topup',valid:7,cool:90,quota:500,pri:6},
- {id:'comeback',code:'COMEBACK',name:'Win-back member lama',title:'Selamat datang kembali',on:true,trig:'churn',p:{days:60,ltv:1000000},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:25000},min:150000,cat:'all',valid:10,cool:180,quota:200,pri:7},
- {id:'naiktitle',code:'NAIKTITLE',name:'Hadiah naik title',title:'Hadiah naik title',on:false,usul:true,trig:'tier',p:{tier:'any'},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:5000},min:100000,cat:'all',valid:30,cool:'once',quota:200,pri:8},
+ {id:'comeback',code:'COMEBACK',name:'Win-back member lama',title:'Selamat datang kembali',on:true,trig:'churn',p:{days:60,ltv:1000000},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:100000},min:150000,cat:'all',valid:10,cool:180,quota:200,pri:7},
+ {id:'naiktitle',code:'NAIKTITLE',name:'Hadiah naik title',title:'Hadiah naik title',on:false,usul:true,trig:'tier',p:{tier:'any'},roles:['Member','Affiliate'],ben:{type:'pct',val:5,max:50000},min:100000,cat:'all',valid:30,cool:'once',quota:200,pri:8},
 ]};
 
 function avNorm(s){try{if(!s||!Array.isArray(s.rules))return null;const g=s.g||{};
