@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vexagame Panel v4 · Voucher Otomatis (mockup)</title>
+<title>Vexagame Panel v4 · Voucher Otomatis dan Popup (mockup)</title>
 <meta name="claude:search" content="Mockup panel Vexagame v4 dengan voucher otomatis berbasis aturan. Ada dua tampilan yang bisa ditukar lewat tab, panel admin dan panel user. Aturan voucher yang diubah di panel admin langsung berubah di panel user. Prototipe web interaktif, bukan sistem asli.">
 <style>
 *{box-sizing:border-box}
@@ -33,12 +33,13 @@ iframe[hidden]{display:none}
   <span class="hint" id="hint"></span>
 </div>
 <div class="stage">
-  <iframe id="f-admin" title="Panel admin" src="admin.html#voucher"></iframe>
+  <iframe id="f-admin" title="Panel admin"></iframe>
   <iframe id="f-user" title="Panel user" src="user.html#voucher" hidden></iframe>
 </div>
 <script>
 const fa=document.getElementById('f-admin'),fu=document.getElementById('f-user');
-const HINT={admin:'Promo → Voucher → tab Otomatis. Ubah aturan di sini, lalu buka Panel User.',user:'Voucher Saya. Ganti contoh akun lewat kotak "lihat sebagai" di kanan bawah.'};
+const HINT={admin:'Promo → Voucher buat aturan voucher, Website → Popup buat popup website. Aturan voucher yang diubah ikut berubah di Panel User.',user:'Voucher Saya. Ganti contoh akun lewat kotak "lihat sebagai" di kanan bawah.'};
+fa.src='admin.html#'+(location.hash==='#popup'?'popup':'voucher');
 let cfg=null;
 function show(v){if(v!=='user')v='admin';fa.hidden=v!=='admin';fu.hidden=v!=='user';
   document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});

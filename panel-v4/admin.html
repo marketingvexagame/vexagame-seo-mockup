@@ -438,6 +438,9 @@ tr.off td:not(:first-child):not(:last-child){opacity:.5}
 <div class="modal" id="modal"></div>
 <div class="toast" id="toast"></div>
 
+<script src="popup/popup.js"></script>
+<script src="popup/popup-spec.js"></script>
+<script src="popup/popup-panel.js"></script>
 <script>
 /* ============================================================
    UTIL
@@ -971,9 +974,11 @@ function donutish(parts){ // stacked single bar
 ============================================================ */
 const S={page:'customer',period:30,q:'',f:{seg:'',role:'',tier:'',src:'',svc:'',game:'',act:''},sort:{k:'ltv',d:-1},pg:1,pageSize:25,profile:null,txFilter:'all',actRule:null,hideDone:false,lbTab:'customer',lbPer:'prev',lbPublic:false,acqGran:'week',affMonth:null,affQ:'',affF:{level:'',status:'',seg:''},affSort:{k:'total',d:-1},affProfile:null,cyc:null,pph:0,guideTab:'crm'};
 function go(p,opts={}){S.page=p;Object.assign(S,opts);render();window.scrollTo({top:0});try{history.replaceState(null,'','#'+p)}catch(e){}}
-function render(){renderSide();document.getElementById('page').innerHTML=PAGEVIEW(S.page);}
+function render(){renderSide();document.getElementById('page').innerHTML=PAGEVIEW(S.page);const vp=document.getElementById('vxpop');if(vp&&window.VXPANEL)VXPANEL.pasang(vp,{base:'popup/'})}
 
 let VIEWS={};
+/* Website > Popup: isinya ada di folder popup/ (popup.js, popup-spec.js, popup-panel.js) */
+VIEWS.popup=()=>'<div id="vxpop"></div>';
 /* ============================================================
    VIEW: CUSTOMER (direktori)
 ============================================================ */
@@ -2186,7 +2191,7 @@ const NAV=[
  {id:'customer',l:'Customer',ic:'users',nw:1,owns:['customer','tindakan']},
  {l:'Promo',ic:'tag',nw:1,kids:[{id:'voucher',l:'Voucher',nw:1},{id:'poin',l:'Poin & penukaran',nw:1}]},
  {l:'Partnership',ic:'hand',nw:1,kids:[{id:'aff-program',l:'Affiliate',nw:1,owns:['aff-program','aff-list']},{id:'aff-payout',l:'Komisi & payout',nw:1},{id:'aff-apps',l:'Pengajuan',nw:1},{id:'leaderboard',l:'Leaderboard & reward',nw:1}]},
- {id:'ex-website',l:'Website',ic:'globe',ex:1,chev:1},
+ {l:'Website',ic:'globe',upd:1,kids:[{id:'ex-slider',l:'Slider',ex:1},{id:'ex-diskon',l:'Diskon',ex:1},{id:'ex-flash',l:'Flash Sale',ex:1},{id:'popup',l:'Popup',nw:1}]},
  {id:'download',l:'Download',ic:'dl',nw:1},
  {l:'Statistik',ic:'chart',kids:[{id:'ex-hari',l:'Hari Ini',ex:1},{id:'ex-strx',l:'Transaksi',ex:1},{id:'ex-sprod',l:'Produk',ex:1},{id:'ex-skat',l:'Kategori',ex:1},{id:'b2c',l:'B2C',upd:1,owns:['b2c','akuisisi']},{id:'segmen',l:'Segmentasi',upd:1}]},
  {l:'Lainnya',ic:'gear',kids:[{id:'realtime',l:'Transaksi Real-time',upd:1}]},
