@@ -216,12 +216,12 @@ const REWARDS=[
 ];
 const RWD=Object.fromEntries(REWARDS.map(r=>[r.id,r]));
 const VOUCHERS=[
- {code:'NEWMEMBER',n:'New Member',kind:'Khusus',benefit:'Diskon 10% maks. Rp10.000',min:20000,cat:'Topup Game',target:'Transaksi sukses pertama',limit:{gid:1,wa:1,akun:1,device:3},quota:3000,period:'Berjalan terus',stack:false},
- {code:'KEDUAKALI',n:'Transaksi kedua',kind:'Personal',benefit:'Diskon 5% maks. Rp20.000 (kategori lain)',min:30000,cat:'Akun / Joki',target:'New, baru 1 transaksi',limit:{akun:1,wa:1},quota:null,period:'14 hari sejak dikirim',stack:false},
- {code:'KANGENKAMU',n:'Kangen Kamu',kind:'Personal',benefit:'Potongan Rp10.000',min:50000,cat:'Topup Game',target:'At-Risk (31–60 hari tidak transaksi)',limit:{akun:1,wa:1},quota:null,period:'7 hari sejak dikirim',stack:false},
- {code:'COMEBACK',n:'Comeback',kind:'Personal',benefit:'Potongan Rp25.000',min:150000,cat:'Semua',target:'Churned dengan LTV ≥ Rp1 jt',limit:{akun:1,wa:1},quota:null,period:'10 hari sejak dikirim',stack:false},
- {code:'ULTAH',n:'Ulang tahun',kind:'Personal',benefit:'Diskon 10% maks. Rp25.000',min:50000,cat:'Semua',target:'Member yang ulang tahun bulan ini',limit:{akun:1},quota:null,period:'Bulan ulang tahun',stack:false},
- {code:'VEXAOKT',n:'Promo bulanan',kind:'Publik',benefit:'Diskon 3% maks. Rp15.000',min:100000,cat:'Semua',target:'Semua customer',limit:{akun:1,wa:1},quota:1500,period:'1–31 Okt 2026',stack:false},
+ {code:'NEWMEMBER',n:'New Member',kind:'Khusus',benefit:'Diskon up to Rp10.000 (topup 1%, WDP & Membership 2%)',min:20000,cat:'Topup Game',target:'Transaksi sukses pertama',limit:{gid:1,wa:1,akun:1,device:3},quota:3000,period:'Berjalan terus',stack:false},
+ {code:'KEDUAKALI',n:'Transaksi kedua',kind:'Personal',benefit:'Diskon up to Rp50.000 di kategori lain (akun 5%, joki 1%)',min:30000,cat:'Akun / Joki',target:'New, baru 1 transaksi',limit:{akun:1,wa:1},quota:null,period:'14 hari sejak dikirim',stack:false},
+ {code:'KANGENKAMU',n:'Kangen Kamu',kind:'Personal',benefit:'Diskon up to Rp10.000 (topup 1%, WDP & Membership 2%)',min:50000,cat:'Topup Game',target:'At-Risk (31–60 hari tidak transaksi)',limit:{akun:1,wa:1},quota:null,period:'7 hari sejak dikirim',stack:false},
+ {code:'COMEBACK',n:'Comeback',kind:'Personal',benefit:'Diskon up to Rp100.000 (akun 5%, WDP & Membership 2%, lainnya 1%)',min:150000,cat:'Semua',target:'Churned dengan LTV ≥ Rp1 jt',limit:{akun:1,wa:1},quota:null,period:'10 hari sejak dikirim',stack:false},
+ {code:'ULTAH',n:'Ulang tahun',kind:'Personal',benefit:'Diskon up to Rp100.000 (akun 5%, WDP & Membership 2%, lainnya 1%)',min:50000,cat:'Semua',target:'Member yang ulang tahun bulan ini',limit:{akun:1},quota:null,period:'Bulan ulang tahun',stack:false},
+ {code:'VEXAOKT',n:'Promo bulanan',kind:'Publik',benefit:'Diskon 1% maks. Rp15.000',min:100000,cat:'Semua',target:'Semua customer',limit:{akun:1,wa:1},quota:1500,period:'1–31 Okt 2026',stack:false},
 ];
 const SRC_UTM={Direct:'-','Paid Ads':'google_ads',Sosmed:'tiktok',Affiliate:'affiliate',Reseller:'-'};
 const STL={Berhasil:'Sukses',Pending:'Menunggu Pembayaran',Gagal:'Gagal'};
@@ -352,8 +352,8 @@ function genDemo(){
   // ---- voucher usage + anti-abuse log ----
   const vlog=[],vblock=[];
   cust.forEach(c=>{const st=c.tx.filter(t=>t.s==='Berhasil');if(!st.length)return;const f=st[0];
-    if(ref-f.t<=75*DAY&&c.role==='Basic'&&R()<.55&&f.a>=20000){f.vc='NEWMEMBER';f.disc=Math.min(10000,Math.round(f.a*.1));vlog.push({code:'NEWMEMBER',t:f.t,c,gid:f.tuj,wa:c.phone,disc:f.disc,tx:f.id})}
-    st.slice(1).forEach(t=>{if(R()<.05&&t.a>=100000){t.vc='VEXA'+MON[new Date(t.t).getMonth()].toUpperCase();t.disc=Math.min(15000,Math.round(t.a*.03));vlog.push({code:t.vc,t:t.t,c,gid:t.tuj,wa:c.phone,disc:t.disc,tx:t.id})}})});
+    if(ref-f.t<=75*DAY&&c.role==='Basic'&&R()<.55&&f.a>=20000){f.vc='NEWMEMBER';f.disc=Math.min(10000,Math.round(f.a*.01));vlog.push({code:'NEWMEMBER',t:f.t,c,gid:f.tuj,wa:c.phone,disc:f.disc,tx:f.id})}
+    st.slice(1).forEach(t=>{if(R()<.05&&t.a>=100000){t.vc='VEXA'+MON[new Date(t.t).getMonth()].toUpperCase();t.disc=Math.min(15000,Math.round(t.a*.01));vlog.push({code:t.vc,t:t.t,c,gid:t.tuj,wa:c.phone,disc:t.disc,tx:t.id})}})});
   const used=vlog.filter(x=>x.code==='NEWMEMBER');
   const REAS=[['gid','Game ID sudah pernah dipakai untuk NEWMEMBER'],['wa','No. WA sudah pernah dipakai untuk NEWMEMBER'],['first','Bukan transaksi pertama (sudah pernah transaksi sukses)'],['dev','Perangkat sama dengan 3+ akun lain yang memakai NEWMEMBER']];
   for(let i=0;i<34&&used.length;i++){const u=used[Math.floor(R()*used.length)];const r=wp({gid:46,wa:24,first:20,dev:10});
