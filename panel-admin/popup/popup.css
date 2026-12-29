@@ -1,0 +1,65 @@
+/* Semua ukuran popup ada di sini. Kelas .hp / .tab / .desk dipasang di bingkai layar (di web asli jadi media query). */
+.dev{position:relative;overflow:hidden;background:#070204;color:#fff;font-family:Sora,system-ui,sans-serif;transform-origin:0 0;--ob:0px}
+.dev *{box-sizing:border-box}
+:where(.dev) button,:where(.dev) input{font:inherit;color:inherit}
+.scr{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;background:#070204 url(img/bg.webp) center top/1920px auto}
+.dev.hp .scr,.dev.tab .scr{background-size:1100px auto}
+.nav{height:86px;background:linear-gradient(90deg,#4a0016,#6a0020);display:flex;align-items:center;gap:28px;padding:0 32px}
+.nav img{height:42px;width:auto}.nav .s{flex:1}.nav a{color:#fff;font-size:15px;text-decoration:none}.nav .lg{background:linear-gradient(90deg,#ff6a13,#ee1452);padding:10px 16px;border-radius:6px;font-size:15px}
+.hp .nav,.tab .nav{padding:0 16px;gap:22px}.hp .nav a,.tab .nav a{display:none}.desk .nav svg{display:none}.nav svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2}
+.pg{padding:26px 32px 200px;max-width:1440px;margin:auto}.hp .pg{padding:22px 16px 230px}
+.pg .bc{font-size:14px;margin:0 0 22px}.pg .bc b{color:#ff2f5c;font-weight:500}
+.pg h1{font-size:28px;line-height:1.2;margin:0 0 18px}.hp .pg h1{font-size:23px}
+.cat{display:flex;gap:10px;overflow:hidden;border:1.5px solid #e0163f;border-radius:10px;background:#262324;padding:12px;margin-bottom:16px}.cat span{flex:none;padding:12px 16px;border-radius:8px;font-size:14px;white-space:nowrap}.cat .on{background:linear-gradient(90deg,#ff6a13,#ee1452);font-weight:700}
+.sb{background:#fff;color:#777;border-radius:6px;padding:12px 16px;font-size:14px;margin-bottom:22px}
+.gr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}.tab .gr{grid-template-columns:repeat(3,minmax(0,1fr))}.hp .gr{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gc{border:1.5px solid #e0163f;border-radius:12px;background:#262324;padding:14px;font-size:14px}.gc i{display:grid;place-items:center;aspect-ratio:1;border-radius:8px;margin-bottom:14px;font-style:normal;font-weight:800;font-size:22px;text-align:center;line-height:1.15;padding:10px}
+.dt{display:grid;grid-template-columns:420px 1fr;gap:44px}.hp .dt,.tab .dt{display:block}.dt .ph{aspect-ratio:4/5;border-radius:10px;background:linear-gradient(150deg,#ff6a13,#b0033a);display:grid;place-items:center;font-weight:800;font-size:22px;margin-bottom:20px}.hp .dt .ph{aspect-ratio:4/4.6}
+.dt .pr{font-size:32px;font-weight:800;color:#ff6a35}.dt .sp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}.dt .sp div{background:#241c1d;border:1px solid #4a3337;border-radius:10px;padding:12px;font-size:13px}.dt .sp b{display:block;font-size:17px;margin-top:4px}
+.ob{position:absolute;left:0;right:0;bottom:0;z-index:40;margin:0 8px 8px;height:152px;border:2px solid #ee1452;border-radius:10px;background:#21090f;overflow:hidden;font-size:15px}
+.ob em{font-style:normal}.ob p{margin:0;background:#b0033a;padding:8px 16px;font-weight:700;font-size:14px;display:flex;justify-content:space-between}.ob div{padding:10px 16px}.ob span{display:block;text-align:center;background:linear-gradient(90deg,#ff6a13,#ee1452);border-radius:6px;padding:9px;margin-top:8px;font-size:14px}
+.desk .ob{height:124px;margin:0 32px 16px}.desk .ob div,.tab .ob div{display:flex;justify-content:space-between;align-items:center}.desk .ob span,.tab .ob span{margin:0;padding:11px 22px}.tab .ob{height:112px}
+.cs{position:absolute;right:4px;bottom:32px;z-index:30;width:95px;transition:none}.desk .cs,.tab .cs{width:150px}.cs.up{bottom:auto;top:96px}
+/* bilah scroll: disembunyiin di HP dan tablet kayak di perangkat asli, tipis di desktop */
+.scr,.m-syarat .in{scrollbar-width:thin;scrollbar-color:#6b2438 transparent}.hp .scr,.tab .scr,.hp .in,.tab .in{scrollbar-width:none}
+/* popup */
+.bd{position:absolute;inset:0;z-index:150;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;animation:fi .2s ease-out}
+.hp .bd.sheet{align-items:flex-end}
+.pop{position:relative;background:#1c070d;border:1.5px solid #ee1452;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden;outline:none}
+.pop h2{margin:0;font-size:22px;line-height:1.25;font-weight:700;text-wrap:balance}.pop p{margin:10px 0 0;font-size:15px;line-height:1.55;color:#f0dfe2}
+.pop img{display:block;width:100%;height:auto}
+.x{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:rgba(20,0,8,.82);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:3;padding:0}
+.x svg{width:18px;height:18px;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
+.go{display:block;width:100%;min-height:48px;border:0;border-radius:8px;background:linear-gradient(90deg,#c93a00,#d40f45);font-weight:700;font-size:15px;cursor:pointer;padding:12px 16px;color:#fff}
+.go[disabled]{background:#4b3238;color:#cdb8bd;cursor:not-allowed}
+.no{display:block;width:100%;min-height:44px;background:none;border:0;font-size:14px;color:#e9ccd3;cursor:pointer;margin-top:4px}
+.dev button:focus-visible,.dev input:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
+.act{margin-top:18px}
+/* 1 kartu */
+.m-kartu{width:560px;border-radius:16px}.m-kartu .b{padding:22px 24px 14px}
+.desk .m-kartu{width:800px;display:flex;min-height:450px}.desk .m-kartu img{width:400px;height:450px;flex:none;object-fit:cover}.desk .m-kartu .b{flex:1;min-width:0;align-self:center;padding:52px 32px 24px}.desk .m-kartu h2{font-size:26px}
+.hp .m-kartu,.hp .m-syarat{width:100%;border-radius:20px 20px 0 0;border-width:1.5px 0 0;animation:up .26s ease-out;max-height:88%}
+.hp .m-kartu{overflow-y:auto}.hp .m-kartu .b{padding:18px 20px 12px}
+/* 2 poster */
+.m-poster{border-radius:16px;width:440px}.hp .m-poster{width:320px}.desk .m-poster{width:480px}.m-poster .act{margin:0;padding:12px}
+/* 3 syarat */
+.m-syarat{width:600px;border-radius:16px;max-height:90%;display:flex;flex-direction:column}
+.m-syarat .in{overflow-y:auto;overscroll-behavior:contain;min-height:0}.m-syarat .b{padding:20px 24px 8px}.hp .m-syarat .b{padding:18px 20px 6px}
+.m-syarat .ft{padding:12px 24px 16px;border-top:1px solid #55222f;background:#1c070d}.hp .m-syarat .ft{padding:12px 20px 14px}
+.desk .m-syarat{width:1000px;height:562px;flex-direction:row}.desk .m-syarat>img{flex:none;width:500px;height:562px;object-fit:cover}.m-syarat .col{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;min-width:0}.desk .m-syarat .col{flex:1}.desk .m-syarat .in{flex:1}.desk .m-syarat .b{padding:24px 60px 8px 28px}.desk .m-syarat .ft{padding:12px 28px 16px}
+.st{list-style:none;margin:16px 0 0;padding:0}.st li{display:flex;gap:10px;align-items:center;margin-bottom:10px;background:#2c0d16;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
+.st li>b{flex:none;width:28px;height:28px;border-radius:50%;background:#ee1452;text-align:center;line-height:28px;font-size:13px}.st li>span{flex:1;min-width:0}.st .mini{flex:none;width:84px;padding:6px 4px}.st li.ok>b{background:#12805f}
+.st small{display:block;color:#dcbcc4;font-size:12.5px}.mini{min-height:44px;border-radius:8px;border:1.5px solid #ff7a45;background:none;padding:6px 14px;font-weight:700;font-size:13.5px;cursor:pointer}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.hp .fm{grid-template-columns:1fr}.fm label{font-size:13px;color:#f0dfe2}.fm input{display:block;width:100%;min-height:44px;margin-top:5px;background:#12030a;border:1px solid #80495a;border-radius:8px;padding:8px 12px;font-size:16px}
+.fine{font-size:12.5px!important;color:#dcbcc4!important}
+.done{padding:44px 28px;text-align:center}.done b{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:#12805f;margin:0 auto 16px}.done svg{width:30px;stroke:#fff;fill:none;stroke-width:3}
+/* 4 pojok */
+.m-pojok{position:absolute;z-index:45;left:24px;bottom:calc(24px + var(--ob));width:360px;border-radius:14px;animation:up .26s ease-out}.m-pojok .b{padding:16px 18px 16px}.m-pojok h2{font-size:18px}.m-pojok p{font-size:14px}.m-pojok .act{margin-top:14px}
+.hp .m-pojok{left:12px;right:12px;width:auto;bottom:calc(12px + var(--ob));display:flex;align-items:center}.hp .m-pojok img{flex:none;width:104px;height:104px;object-fit:cover}.hp .m-pojok .b{flex:1;min-width:0;padding:10px 52px 10px 14px}.hp .m-pojok h2{font-size:15px}.hp .m-pojok .act{margin-top:6px}.hp .m-pojok .go{width:auto;min-height:44px;font-size:14px;padding:8px 18px}.hp .m-pojok .x{top:4px;right:4px;background:none;border:0}
+/* 5 bar */
+.m-bar{position:absolute;z-index:45;left:0;right:0;bottom:var(--ob);height:64px;border-width:1.5px 0 0;display:flex;align-items:center;gap:14px;padding:0 60px 0 20px;animation:up .26s ease-out;box-shadow:0 -8px 24px rgba(0,0,0,.4)}
+.m-bar img{width:44px;height:44px;border-radius:8px}.m-bar h2{font-size:15px;flex:1;min-width:0}.m-bar .go{width:auto;min-height:44px;font-size:14px;padding:8px 18px}.m-bar .x{top:9px;background:none;border:0}
+.desk .m-bar,.tab .m-bar{justify-content:center}.desk .m-bar h2,.tab .m-bar h2{flex:0 1 auto}.hp .m-bar{padding:0 50px 0 12px;gap:10px}.hp .m-bar h2{font-size:13px}.hp .m-bar .x{right:2px}.hp .m-bar .go{padding:8px 12px;font-size:13px}
+.tst{position:absolute;left:50%;transform:translateX(-50%);top:20px;z-index:300;background:#fff;color:#2a0410;border-radius:10px;padding:12px 18px;font-size:14px;font-weight:700;max-width:88%;text-align:center}
+@keyframes fi{from{opacity:0}}@keyframes up{from{transform:translateY(24px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.dev *{animation:none!important}}
