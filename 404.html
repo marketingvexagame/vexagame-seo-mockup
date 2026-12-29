@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mockup Vexagame</title>
+<script>
+/* Alamat lama diarahkan ke folder yang baru, tanda # di belakangnya ikut dibawa. */
+(function(){
+  var root='/vexagame-seo-mockup/',p=location.pathname;
+  if(p.indexOf(root)!==0)root='/';
+  var rel=p.slice(root.length).replace(/index\.html$/,''),h=location.hash,to=null;
+  var pub=['akun-mobile-legends-opsi-d.html','akun-mobile-legends-sekarang.html','artikel-author-box.html','blog-archive-layout.html','blog-banner.html'];
+  if(pub.indexOf(rel)>=0)to='halaman-publik/'+rel+h;
+  else if(/^panel(-v4)?\/?$/.test(rel))to=h==='#user'?'panel-user/#voucher':'panel-admin/'+(h&&h!=='#admin'?h:'#voucher');
+  else if(/^panel(-v4)?\/admin\.html$/.test(rel))to='panel-admin/'+h;
+  else if(/^panel(-v4)?\/user\.html$/.test(rel))to='panel-user/'+h;
+  window.VXROOT=root;
+  if(to)location.replace(root+to);
+})();
+</script>
+</head>
+<body style="margin:0;background:#0A0A0A;color:#FAFAFA;font-family:system-ui,sans-serif;padding:32px 20px">
+<h1 style="font-size:22px;margin:0 0 8px">Halaman ini ngga ada</h1>
+<p style="color:#A3A3A3;margin:0">Coba cari lewat <a id="home" style="color:#ff8a7a" href="/vexagame-seo-mockup/">daftar mockup</a>.</p>
+<script>document.getElementById('home').href=window.VXROOT||'/';</script>
+</body>
+</html>
