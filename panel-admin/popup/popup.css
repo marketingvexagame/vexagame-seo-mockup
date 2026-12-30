@@ -35,6 +35,7 @@
 .no{display:block;width:100%;min-height:44px;background:none;border:0;font-size:14px;color:#e9ccd3;cursor:pointer;margin-top:4px}
 .dev button:focus-visible,.dev input:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
 .act{margin-top:18px}
+.fl{display:block;width:100%;min-height:44px;margin-top:8px;border-radius:8px;border:1.5px solid #ff7a45;background:none;font-weight:700;font-size:14px;cursor:pointer;padding:8px 12px}
 /* 1 kartu */
 .m-kartu{width:560px;border-radius:16px}.m-kartu .b{padding:22px 24px 14px}
 .desk .m-kartu{width:800px;display:flex;min-height:450px}.desk .m-kartu img{width:400px;height:450px;flex:none;object-fit:cover}.desk .m-kartu .b{flex:1;min-width:0;align-self:center;padding:52px 32px 24px}.desk .m-kartu h2{font-size:26px}
@@ -50,7 +51,7 @@
 .st{list-style:none;margin:16px 0 0;padding:0}.st li{display:flex;gap:10px;align-items:center;margin-bottom:10px;background:#2c0d16;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
 .st li>b{flex:none;width:28px;height:28px;border-radius:50%;background:#ee1452;text-align:center;line-height:28px;font-size:13px}.st li>span{flex:1;min-width:0}.st .mini{flex:none;width:84px;padding:6px 4px}.st li.ok>b{background:#12805f}
 .st small{display:block;color:#dcbcc4;font-size:12.5px}.mini{min-height:44px;border-radius:8px;border:1.5px solid #ff7a45;background:none;padding:6px 14px;font-weight:700;font-size:13.5px;cursor:pointer}
-.fm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.hp .fm{grid-template-columns:1fr}.fm label{font-size:13px;color:#f0dfe2}.fm input{display:block;width:100%;min-height:44px;margin-top:5px;background:#12030a;border:1px solid #80495a;border-radius:8px;padding:8px 12px;font-size:16px}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.hp .fm{grid-template-columns:1fr}.fm.f3{grid-template-columns:repeat(3,minmax(0,1fr))}.hp .fm.f3{grid-template-columns:repeat(2,minmax(0,1fr))}.hp .f3 label:first-child{grid-column:span 2}.fm label{font-size:13px;color:#f0dfe2}.fm input{display:block;width:100%;min-height:44px;margin-top:5px;background:#12030a;border:1px solid #80495a;border-radius:8px;padding:8px 12px;font-size:16px}
 .fine{font-size:12.5px!important;color:#dcbcc4!important}
 .done{padding:44px 28px;text-align:center}.done b{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:#12805f;margin:0 auto 16px}.done svg{width:30px;stroke:#fff;fill:none;stroke-width:3}
 /* 4 pojok */
